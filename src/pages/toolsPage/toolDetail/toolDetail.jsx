@@ -9,7 +9,8 @@ import useToolsMeta from "../useToolsMeta";
 import s from "../../../ui/page.module.css";
 
 // Texts and SEO: ED-TOOLS RU/KK/EN (#8, unchanged); layout: v1.2 portal template (UX-02).
-const ICONS = { openData: "▤", openBudgets: "▥", legalActs: "▣" };
+// Human Civic v1.1 (#50): each portal has its own Hero illustration.
+const HERO = { openData: "hero-open-data", openBudgets: "hero-open-budgets", legalActs: "hero-legal-acts" };
 
 function ToolDetail({ tool }) {
     const { t } = useTranslation("toolsPage");
@@ -29,7 +30,7 @@ function ToolDetail({ tool }) {
                         { to: path, label: t(`catalog.cards.${tool}.title`) },
                     ]}
                     title={t(`${section}.title`)}
-                    art={ICONS[tool]}
+                    image={HERO[tool]}
                 >
                     <p className={s.lead}>{t(`${section}.intro`)}</p>
                 </Hero>

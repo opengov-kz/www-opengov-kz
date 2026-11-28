@@ -198,6 +198,20 @@ p + .grid {
     color: var(--og-teal);
 }
 
+/* Human Civic v1.1 icons (#50, Q-OGK-VISUAL-25 Q-3=A): 48 px on the /tools cards, 96 px in the /projects plaque
+   (64 px at <=800px below). The approved SVGs are used unchanged, including their mint tile. */
+.icon img {
+    display: block;
+    width: 48px;
+    height: 48px;
+}
+
+.art img {
+    display: block;
+    width: 96px;
+    height: 96px;
+}
+
 .notice {
     padding: 20px 24px;
     background: #e7f3f4;
@@ -276,6 +290,11 @@ p + .grid {
     .art {
         min-height: 130px;
         font-size: 65px;
+    }
+
+    .art img {
+        width: 64px;
+        height: 64px;
     }
 
     .grid,

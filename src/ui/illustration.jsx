@@ -3,9 +3,17 @@ import s from './page.module.css';
 // Human Civic illustrations (Asset Package v1.0, #38), decorative, natural aspect ratio, no crop.
 // community/about switch to their own mobile compositions at 560px (F-06=B). 1600w files are derived from the
 // native 1774px PNGs without upscaling; hero-home is 1536px native, so it stops at 1200w.
+// Asset Package v1.1 (#50, Q-OGK-VISUAL-24/26): five more Hero on grid B, WebP 768/1200/1600w derived without upscaling
+// from the 1672-1755px PNGs; one composition for all widths (no mobile variant).
 const set = (file, widths) => widths.map((w) => `/illustrations/${file}-${w}w.webp ${w}w`).join(', ');
 const FULL = [768, 1200, 1600];
+const v11 = (file, height) => ({ file, desktop: set(file, FULL), width: 1200, height });
 const ITEMS = {
+    'hero-open-government': v11('hero-open-government-desktop', 675),
+    'hero-tools': v11('hero-tools-desktop', 613),
+    'hero-open-data': v11('hero-open-data-desktop', 613),
+    'hero-open-budgets': v11('hero-open-budgets-desktop', 613),
+    'hero-legal-acts': v11('hero-legal-acts-desktop', 613),
     'hero-home': { file: 'hero-home-desktop', desktop: set('hero-home-desktop', [768, 1200]), width: 1200, height: 800 },
     'hero-community': {
         file: 'hero-community-desktop', desktop: set('hero-community-desktop', FULL),

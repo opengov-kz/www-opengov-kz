@@ -6,7 +6,6 @@ import { LOCALES, localizedUrl, mainPageText, note, overflow, setLocale } from '
 
 const WIDTHS = [1440, 1024, 801, 800, 799, 768, 561, 560, 559, 390, 375, 320];
 const TARGETS = { '/': 'hero-home-desktop', '/community': 'hero-community', '/about': 'hero-about' };
-const OTHER_HERO_ROUTES = ['/open-government', '/tools', '/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
 const desktopOnly = (testInfo) => test.skip(testInfo.project.name !== 'desktop-1440', 'viewport matrix runs once, in desktop project');
 
 // Expected composition: community/about switch to their own mobile files at <=560px (F-06=B); home has one.
@@ -132,12 +131,15 @@ test.describe('@human-civic #38', () => {
     }
   });
 
-  test('HC-IMP-01/04 five other Hero routes keep the decorative art and get no illustration', async ({ page }) => {
-    for (const route of OTHER_HERO_ROUTES) {
-      await page.goto(route, { waitUntil: 'load' });
-      await expect.soft(page.locator('main img[src*="/illustrations/"], main source'), `${route}: no illustration`).toHaveCount(0);
-      await expect.soft(page.locator('main > div').first().locator('[aria-hidden="true"]'), `${route}: art kept`).toHaveCount(1);
-    }
+  // #50 (Q-OGK-VISUAL-25 Q-2=A): the five other Hero routes got Human Civic v1.1 illustrations, checked in
+  // human-civic-v11.spec.js; /projects keeps the decorative plaque (VISUAL-03/11), now with the approved icon.
+  test('HC-IMP-01/04 /projects keeps the decorative plaque', async ({ page }) => {
+    await page.goto('/projects', { waitUntil: 'load' });
+    await expect.soft(page.locator('main img[src*="/illustrations/"], main source'), '/projects: no illustration').toHaveCount(0);
+    const art = page.locator('main > div').first().locator('[aria-hidden="true"]');
+    await expect.soft(art, '/projects: plaque kept').toHaveCount(1);
+    await expect.soft(art.locator('img[src="/icons/icon-projects.svg"]'), '/projects: approved icon in the plaque').toHaveCount(1);
+    await expect.soft(art.locator('img'), '/projects: decorative icon').toHaveAttribute('alt', '');
   });
 
   test('HC-IMP-04 illustrations are decorative, absent from the accessibility tree, after H1 in DOM order', async ({ page }) => {
