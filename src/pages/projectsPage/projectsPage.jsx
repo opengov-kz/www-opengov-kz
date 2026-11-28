@@ -8,6 +8,7 @@ import s from "../../ui/page.module.css";
 
 // /projects «Направления работы» (#14): Approved RU/KK/EN + SEO Q-OGK-PROJECTS-ED-03-01=A, FR-PROJ-01…04.
 // No OG/mock cards (Q-OGK-PROJECTS-PUB-02=A); projectsData.js and projectsCard1/ are kept but not rendered (K5=A).
+// Human Civic v1.1 (#50): the decorative plaque stays without an illustration and shows the approved icon (VISUAL-11).
 function ProjectsPage() {
     const { t } = useTranslation("projectsPage");
     usePageMeta(t("seoTitle"), t("seoDescription"));
@@ -16,7 +17,7 @@ function ProjectsPage() {
         <>
             <Header />
             <main className={s.page}>
-                <Hero title={t("hero.title")} art="◈">
+                <Hero title={t("hero.title")} art={<img src="/icons/icon-projects.svg" alt="" width="96" height="96" />}>
                     <p className={s.lead}>{t("hero.lead")}</p>
                     <p className={s.lead}>{t("hero.about")}</p>
                 </Hero>

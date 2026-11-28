@@ -28,7 +28,7 @@ function OpenGovernmentPage() {
                     crumbs={[{ to: '/', label: th('home') }, { to: '/open-government', label: th('openGovernment') }]}
                     eyebrow={t('hero.eyebrow')}
                     title={t('hero.title')}
-                    art="◈"
+                    image="hero-open-government"
                 >
                     <p className={s.lead}><strong>{t('hero.definition')}</strong></p>
                     <p className={s.lead}>{t('hero.text')}</p>
