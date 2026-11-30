@@ -9,7 +9,7 @@ import useToolsMeta from "../useToolsMeta";
 import s from "../../../ui/page.module.css";
 
 // Texts and SEO: ED-TOOLS RU/KK/EN (#8, unchanged); layout: v1.2 portal template (UX-02).
-// Human Civic v1.1 (#50): each portal has its own Hero illustration.
+// Human Civic v1.1 (#50): each portal has its own Hero illustration. #54: the catalog is /implementation.
 const HERO = { openData: "hero-open-data", openBudgets: "hero-open-budgets", legalActs: "hero-legal-acts" };
 
 function ToolDetail({ tool }) {
@@ -26,7 +26,7 @@ function ToolDetail({ tool }) {
                 <Hero
                     crumbs={[
                         { to: "/", label: th("home") },
-                        { to: "/tools", label: th("tools") },
+                        { to: "/implementation", label: th("implementation") },
                         { to: path, label: t(`catalog.cards.${tool}.title`) },
                     ]}
                     title={t(`${section}.title`)}
@@ -51,7 +51,7 @@ function ToolDetail({ tool }) {
                             <strong>{t("officialPortal")}</strong>{" "}
                             <ExternalLink className={s.inline_link} href={url}>{url}</ExternalLink>
                         </p>
-                        <Link className={`${s.btn} ${s.secondary}`} to="/tools">{t("allTools")}</Link>
+                        <Link className={`${s.btn} ${s.secondary}`} to="/implementation">{t("allTools")}</Link>
                     </div>
                 </section>
             </main>

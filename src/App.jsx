@@ -1,15 +1,15 @@
 import { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 import "./reset.css"
 import i18n, { fixedI18n } from './i18n';
-import { PRERENDERED, langOfPath } from './routing';
+import { MOVED_URLS, PRERENDERED, langOfPath } from './routing';
 import MainPage from "./pages/mainPage/mainPage";
 import ProjectsPage from './pages/projectsPage/projectsPage';
 import OpenGovernmentPage from './pages/openGovernmentPage/openGovernmentPage';
 import CommunityPage from './pages/communityPage/communityPage';
 import AboutProjectPage from './pages/aboutProjectPage/aboutProjectPage';
-import ToolsPage from './pages/toolsPage/toolsPage';
+import ImplementationPage from './pages/implementationPage/implementationPage';
 import ToolDetail from './pages/toolsPage/toolDetail/toolDetail';
 import NotFoundPage from './pages/notFoundPage/notFoundPage';
 import ScrollToTop from './scrollTop/scrollToTop';
@@ -18,7 +18,7 @@ import ScrollToTop from './scrollTop/scrollToTop';
 const PAGE_ELEMENTS = {
   '/': <MainPage />,
   '/open-government': <OpenGovernmentPage />,
-  '/tools': <ToolsPage />,
+  '/implementation': <ImplementationPage />,
   '/tools/open-data': <ToolDetail tool="openData" />,
   '/tools/open-budgets': <ToolDetail tool="openBudgets" />,
   '/tools/legal-acts': <ToolDetail tool="legalActs" />,
@@ -53,6 +53,10 @@ function App() {
       <Routes>
         {PRERENDERED.map(({ url, lang, page }) => (
           <Route key={url} path={url} element={<LangScope lang={lang}>{PAGE_ELEMENTS[page.path]}</LangScope>} />
+        ))}
+        {/* #54: a moved page (direct requests get 308 from vercel.json) also redirects on SPA navigation. */}
+        {MOVED_URLS.map(({ from, to }) => (
+          <Route key={from} path={from} element={<Navigate to={to} replace />} />
         ))}
         <Route path="*" element={<NotFoundScope />} />
       </Routes>

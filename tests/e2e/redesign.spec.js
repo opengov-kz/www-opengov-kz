@@ -75,11 +75,12 @@ test.describe('@redesign', () => {
   });
 
   // Issue #40 AC-01 / BA40-01: on every route each header nav item has exactly the expected aria-current
-  // ("page" on its own page, "true" for Tools on /tools/*, none otherwise), and only a marked item is highlighted.
+  // ("page" on its own page, "true" for «In Kazakhstan» (/implementation, #54) on /tools/*, none otherwise), and only a
+  // marked item is highlighted.
   const BLUE = 'rgb(36, 99, 207)'; // --og-blue
   const NAVY = 'rgb(20, 44, 70)'; // --og-navy
   const expectedCurrent = (route, href) =>
-    route === href ? 'page' : href === '/tools' && route.startsWith('/tools/') ? 'true' : null;
+    route === href ? 'page' : href === '/implementation' && route.startsWith('/tools/') ? 'true' : null;
   for (const locale of LOCALES) {
     test(`#40 AC-01 header nav aria-current and highlight on every route [${locale.key}]`, async ({ page }, testInfo) => {
       for (const route of [...MVP_ROUTES, '/projects', UNKNOWN_ROUTE]) {
@@ -108,7 +109,7 @@ test.describe('@redesign', () => {
         }
         // #44: the language switcher on language URLs carries its own aria-current (d3-spike.spec.js), so count nav only.
         await expect(page.locator('header nav [aria-current]'), route).toHaveCount(HEADER_LINKS.some((h) => expectedCurrent(route, h)) ? 1 : 0);
-        if (locale.key === 'ru' && ['/tools', '/tools/open-data', '/about', '/'].includes(route)) {
+        if (locale.key === 'ru' && ['/implementation', '/tools/open-data', '/about', '/'].includes(route)) {
           const name = route === '/' ? 'home' : route.slice(1).replace(/\//g, '-');
           await page.locator('header').screenshot({ path: testInfo.outputPath(`header-${name}-${testInfo.project.name}.png`) });
         }

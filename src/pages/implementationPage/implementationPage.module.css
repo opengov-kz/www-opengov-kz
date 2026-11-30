@@ -1,0 +1,38 @@
+/* /implementation layout (#54). Page-only classes on top of src/ui/page.module.css. */
+
+/* Legal block: one column of readable width. */
+.laws {
+    max-width: 78ch;
+}
+
+.laws p {
+    color: var(--og-text);
+}
+
+.laws strong {
+    color: var(--og-navy);
+}
+
+/* Five cards: 3 + 2 on wide screens (shared .grid), one column on phones; the link sits at the bottom of each card. */
+.cards {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.card p {
+    flex-grow: 1;
+}
+
+.card_link {
+    position: relative; /* containing block of the visually hidden "(external site)" */
+    max-width: 100%;
+}

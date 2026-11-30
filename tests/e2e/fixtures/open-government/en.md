@@ -88,7 +88,7 @@ The OECD recommendation sets out principles for open government. Open Government
 
 ## How is open government being put into practice in Kazakhstan today?
 
-[Learn more](/en/tools)
+[Learn more](/en/implementation)
 
 ---
 

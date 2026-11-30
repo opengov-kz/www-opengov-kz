@@ -4,6 +4,7 @@
 // (F-08, helpers.expectNotFound).
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { MOVED_URLS } from '../../src/routing.js';
 import { LANGUAGE_URLS, LOCALES, NOT_FOUND_MODE, REMOVED_ROUTES, expectNotFound, localizedUrl, setLocale } from './helpers.js';
 
 const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
@@ -24,6 +25,8 @@ test.describe('@regression #28 legacy removal', () => {
     for (const r of vercel.redirects) {
       expect(r.permanent, `redirect ${r.source} is 308`).toBe(true);
       expect(LANGUAGE_URLS, `redirect ${r.source} -> language URL`).toContain(r.destination);
+      // #54: a moved page (/tools, /kk/tools, /en/tools -> /implementation of the language) is the only other redirect.
+      if (MOVED_URLS.some((m) => m.from === r.source && m.to === r.destination)) continue;
       expect(r.source, `redirect ${r.source} is an .html or index alias`).toMatch(/(\.html|\/index)$/);
     }
   });

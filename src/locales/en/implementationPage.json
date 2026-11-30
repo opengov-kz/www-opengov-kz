@@ -1,0 +1,36 @@
+{
+    "seoTitle": "How open government works in Kazakhstan — OpenGov.kz",
+    "seoDescription": "Public authorities in Kazakhstan publish open data, budget documents and draft rules. You can use these materials to see what public money has been allocated for and what changes are being planned.",
+    "hero": {
+        "title": "How open government works in Kazakhstan",
+        "intro": "Public authorities in Kazakhstan publish open data, budget documents and draft rules. You can use these materials to see what public money has been allocated for and what changes are being planned. You can leave a comment on a draft while it is open for public consultation."
+    },
+    "laws": {
+        "title": "Which laws apply?",
+        "items": [
+            { "name": "The Law on Access to Information", "text": "sets out how to request information and what information its holders must publish." },
+            { "name": "The Law on Public Councils", "text": "sets out how public councils take part in discussions on public decisions and exercise public oversight." },
+            { "name": "The Administrative Procedural and Process-Related Code", "text": "sets out how submissions and petitions are handled." }
+        ]
+    },
+    "portals": {
+        "title": "Portals and services",
+        "items": [
+            { "title": "Find and download data", "text": "Find a dataset published by a public authority and check when it was last updated.", "link": "Open Data" },
+            { "title": "Explore budgets and spending", "text": "See what public money was allocated for and how much was spent.", "link": "Open Budgets" },
+            { "title": "Comment on draft rules", "text": "Read a draft legal act and leave a comment before the public consultation closes.", "link": "Open Legal Acts" },
+            { "title": "Contact a public authority", "text": "Send an application, request or complaint and track its progress.", "link": "Go to eOtinish" },
+            { "title": "Submit or support a petition", "text": "Citizens of Kazakhstan can submit a petition or sign one that is open for signatures.", "link": "Go to ePetition" }
+        ]
+    },
+    "obstacles": {
+        "title": "What gets in the way of openness?",
+        "p1": "Open government in Kazakhstan faces many challenges. We see one of the biggest as the lack of a community where IT professionals, journalists, lawyers and experts from other fields can work together on these issues.",
+        "p2": "We want to bring together people willing to share their expertise and invest their time and money in joint projects. Together, we can examine how laws and government portals work in practice and propose specific changes. We want to live in a successful, prosperous Kazakhstan where citizens take part in decisions and public authorities consider their views and explain the choices they make."
+    },
+    "join": {
+        "title": "Want to join the OpenGov.kz initiative?",
+        "text": "Choose how you’d like to take part. Visit the community page to see where you can help or suggest your own way to contribute.",
+        "cta": "Learn about the community"
+    }
+}

@@ -21,6 +21,10 @@ import toolsPage_ru from './locales/ru/toolsPage.json';
 import toolsPage_kz from './locales/kz/toolsPage.json';
 import toolsPage_en from './locales/en/toolsPage.json';
 
+import implementationPage_ru from './locales/ru/implementationPage.json';
+import implementationPage_kz from './locales/kz/implementationPage.json';
+import implementationPage_en from './locales/en/implementationPage.json';
+
 import notFoundPage_ru from './locales/ru/notFoundPage.json';
 import notFoundPage_kz from './locales/kz/notFoundPage.json';
 import notFoundPage_en from './locales/en/notFoundPage.json';
@@ -49,6 +53,7 @@ i18n
                 footer: footer_ru,
                 projectsPage: projectsPage_ru,
                 toolsPage: toolsPage_ru,
+                implementationPage: implementationPage_ru,
                 notFoundPage: notFoundPage_ru,
                 openGovernmentPage: openGovernmentPage_ru,
                 communityPage: communityPage_ru,
@@ -60,6 +65,7 @@ i18n
                 footer: footer_kz,
                 projectsPage: projectsPage_kz,
                 toolsPage: toolsPage_kz,
+                implementationPage: implementationPage_kz,
                 notFoundPage: notFoundPage_kz,
                 openGovernmentPage: openGovernmentPage_kz,
                 communityPage: communityPage_kz,
@@ -71,6 +77,7 @@ i18n
                 footer: footer_en,
                 projectsPage: projectsPage_en,
                 toolsPage: toolsPage_en,
+                implementationPage: implementationPage_en,
                 notFoundPage: notFoundPage_en,
                 openGovernmentPage: openGovernmentPage_en,
                 communityPage: communityPage_en,
@@ -79,7 +86,7 @@ i18n
         },
         lng: 'ru', // язык по умолчанию
         fallbackLng: 'ru',
-        ns: ['header', 'mainPage', 'footer', 'projectsPage', 'toolsPage', 'notFoundPage', 'openGovernmentPage', 'communityPage', 'aboutProjectPage'], // список всех используемых неймспейсов
+        ns: ['header', 'mainPage', 'footer', 'projectsPage', 'toolsPage', 'implementationPage', 'notFoundPage', 'openGovernmentPage', 'communityPage', 'aboutProjectPage'], // список всех используемых неймспейсов
         defaultNS: 'header', // по умолчанию будет использоваться header, если не указан явно
         interpolation: {
             escapeValue: false,

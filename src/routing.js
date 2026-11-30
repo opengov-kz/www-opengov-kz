@@ -11,11 +11,12 @@ export const LANGS = [
 ];
 
 // The 9 routes of the site (8 MVP routes of design v1.2, #26, and /projects «Areas of work», #14, not in the menu).
+// #54: the catalog «In Kazakhstan» moved from /tools to /implementation; the portal pages keep their /tools/* URLs.
 // ns: i18next namespace of the page; seo: key prefix of its seoTitle/seoDescription; h1: key of its <h1> text.
 export const PAGES = [
     { path: '/', ns: 'mainPage', seo: '', h1: 'hero.title' },
     { path: '/open-government', ns: 'openGovernmentPage', seo: '', h1: 'hero.title' },
-    { path: '/tools', ns: 'toolsPage', seo: 'catalog.', h1: 'catalog.title' },
+    { path: '/implementation', ns: 'implementationPage', seo: '', h1: 'hero.title' },
     { path: '/tools/open-data', ns: 'toolsPage', seo: 'portals.openData.', h1: 'portals.openData.title' },
     { path: '/tools/open-budgets', ns: 'toolsPage', seo: 'portals.openBudgets.', h1: 'portals.openBudgets.title' },
     { path: '/tools/legal-acts', ns: 'toolsPage', seo: 'portals.legalActs.', h1: 'portals.legalActs.title' },
@@ -25,6 +26,14 @@ export const PAGES = [
 ];
 
 export const urlOf = (lang, path) => (lang.prefix && path === '/' ? lang.prefix : lang.prefix + path);
+
+// Former RU paths of a page -> its current RU path. Each one redirects (308) in every language, keeping the language:
+// /tools -> /implementation, /kk/tools -> /kk/implementation, /en/tools -> /en/implementation (#54), together with the
+// former .html aliases (/tools.html -> /implementation), which were 308 to the old URL before.
+export const MOVED = [{ from: '/tools', to: '/implementation' }];
+
+export const MOVED_URLS = LANGS.flatMap((lang) =>
+    MOVED.map(({ from, to }) => ({ from: urlOf(lang, from), to: urlOf(lang, to) })));
 
 // All 27 language URLs; every one is prerendered to a static HTML file.
 export const PRERENDERED = LANGS.flatMap((lang) => PAGES.map((page) => ({ url: urlOf(lang, page.path), lang, page })));
@@ -58,7 +67,8 @@ export const SEO_SELECTOR = 'meta[name="description"], meta[name="robots"], link
 // vercel.json routing generated from this config (Q-OGK-44-P0-02=B, P0-03=A, P0-06=A); scripts/check-routes.js keeps
 // vercel.json equal to it. Without cleanUrls, so that /404 is a real HTTP 404 and /404.html stays 200 noindex:
 // - rewrites: every language URL except / -> its prerendered .html file;
-// - redirects 308: the .html file of every language URL and the index aliases of the three homes -> the clean URL.
+// - redirects 308: the .html file of every language URL and the index aliases of the three homes -> the clean URL;
+//   moved pages (MOVED) and their former .html files -> the new language URL.
 // Everything else (unknown paths, unknown .html, /404, /spa-shell, /ru, /kz, /KK, removed routes) is HTTP 404 with
 // public/404.html; trailingSlash: false keeps 308 /path/ -> /path.
 export function vercelRouting() {
@@ -70,6 +80,7 @@ export function vercelRouting() {
             ...PRERENDERED.map(({ url }) => redirect(`/${fileOf(url)}`, url)),
             ...homes.map((home) => redirect(home === '/' ? '/index' : `${home}/index`, home)),
             ...homes.filter((home) => home !== '/').map((home) => redirect(`${home}/index.html`, home)),
+            ...MOVED_URLS.flatMap(({ from, to }) => [redirect(from, to), redirect(`/${fileOf(from)}`, to)]),
         ],
         rewrites: PRERENDERED.filter(({ url }) => url !== '/').map(({ url }) => ({ source: url, destination: `/${fileOf(url)}` })),
     };

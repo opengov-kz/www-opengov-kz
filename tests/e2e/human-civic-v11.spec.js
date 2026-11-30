@@ -1,5 +1,5 @@
 // Issue #50 (Human Civic Asset Package v1.1, Q-OGK-VISUAL-24/25/26, Start Gate Q-OGK-VISUAL-SG-01): five Hero
-// illustrations on grid B (Q-1=A), four approved SVG icons — 48 px on the /tools cards, 96/64 px in the /projects
+// illustrations on grid B (Q-1=A), four approved SVG icons — 48 px on the former /tools cards (#54: the /implementation cards have none), 96/64 px in the /projects
 // plaque (Q-3=A) — and /projects without a Hero illustration. Matrix: 6 routes × RU/KK/EN × 10 widths × DPR 1/2 = 360
 // combinations, run once in the desktop project; every combination is recorded as a `hc11` annotation.
 import { expect, test } from '@playwright/test';
@@ -8,13 +8,12 @@ import { note, overflow } from './helpers.js';
 
 const WIDTHS = [1440, 1024, 801, 800, 768, 561, 560, 390, 375, 320];
 const HERO = {
-  '/open-government': 'hero-open-government', '/tools': 'hero-tools', '/tools/open-data': 'hero-open-data',
+  '/open-government': 'hero-open-government', '/implementation': 'hero-tools', '/tools/open-data': 'hero-open-data',
   '/tools/open-budgets': 'hero-open-budgets', '/tools/legal-acts': 'hero-legal-acts',
 };
 const ROUTES = [...Object.keys(HERO), '/projects'];
 // #52 (PO clarification 30.11.2026): /open-government has no breadcrumbs any more.
 const CRUMBS = ['/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
-const TOOL_ICONS = ['icon-open-data', 'icon-open-budgets', 'icon-legal-acts'];
 const GLYPHS = /[◈▤▥▣]/;
 
 async function heroImage(img) {
@@ -63,7 +62,8 @@ for (const dpr of [1, 2]) {
             page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
             page.on('requestfailed', (r) => { if (r.url().startsWith(baseURL)) errors.push(`requestfailed: ${r.url()}`); });
             page.on('response', (r) => { if (r.url().startsWith(baseURL) && r.status() >= 400) errors.push(`HTTP ${r.status()}: ${r.url()}`); });
-            page.on('request', (r) => { if (r.url().includes('/illustrations/')) heroRequests.push(r.url().replace(baseURL, '')); });
+            // #54: /implementation also shows the lazy «join» handshake further down; only Hero files count here.
+            page.on('request', (r) => { if (r.url().includes('/illustrations/hero-')) heroRequests.push(r.url().replace(baseURL, '')); });
             await page.goto(urlOf(lang, route), { waitUntil: 'load' });
             const hero = page.locator('main > div').first();
             const h1 = await page.locator('main h1').boundingBox();
@@ -114,19 +114,9 @@ for (const dpr of [1, 2]) {
 
             if (CRUMBS.includes(route)) await expect.soft(hero.locator('nav ol'), `${label}: breadcrumbs kept`).toHaveCount(1);
 
-            if (route === '/tools') {
-              const icons = page.locator('main section li [aria-hidden="true"] img');
-              await expect(icons, `${label}: three card icons`).toHaveCount(3);
-              const boxes = [];
-              for (let i = 0; i < 3; i++) {
-                const b = await iconBox(icons.nth(i));
-                expect.soft(b.src, `${label}: card icon ${i + 1}`).toBe(`/icons/${TOOL_ICONS[i]}.svg`);
-                expect.soft([Math.round(b.w), Math.round(b.h)], `${label}: card icon 48 px`).toEqual([48, 48]);
-                expect.soft(b.nw, `${label}: card icon loaded`).toBeGreaterThan(0);
-                expect.soft(b.alt, `${label}: decorative card icon`).toBe('');
-                boxes.push(`${Math.round(b.w)}x${Math.round(b.h)}`);
-              }
-              record.cardIcons = boxes.join(' ');
+            // #54: the five /implementation cards (Notion layout 01.12.2026) carry no icons.
+            if (route === '/implementation') {
+              await expect.soft(page.locator('main section li img'), `${label}: no card icons`).toHaveCount(0);
             }
 
             const o = await overflow(page);

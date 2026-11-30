@@ -43,13 +43,14 @@ const auditLinks = (page) => page.locator('a').evaluateAll((as) => as.map((a) =>
 }));
 
 test.describe('@regression', () => {
-  test('PW-02 target delta: header links to approved /tools catalog', async ({ page }) => {
+  test('PW-02 target delta: header links to approved /implementation page (#54)', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     const current = await page.locator('header nav a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     note('current-header-links', current.join(', '));
-    note('target-source', 'Menu item "Инструменты" -> /tools (#8 delta); legacy links in nav vs Q-TS05-02=B and '
+    note('target-source', 'Menu item "В Казахстане" -> /implementation (#54, former "Инструменты" -> /tools, #8); legacy links in nav vs Q-TS05-02=B and '
       + '"Проекты" vs Q-OGK-PROJECTS-TS-01=A reported for BA, owner: product issue, not #17');
-    expect(current, 'approved target link /tools in header navigation').toContain('/tools');
+    expect(current, 'approved target link /implementation in header navigation').toContain('/implementation');
+    expect(current, 'no menu link to the former /tools').not.toContain('/tools');
   });
 
   for (const route of [...ROUTES, UNKNOWN_ROUTE]) {
@@ -96,15 +97,16 @@ test.describe('@regression', () => {
     await expectRendered(page);
   });
 
-  test('PW-05 browser back/forward between /tools and a tool page', async ({ page }) => {
-    await page.goto('/tools', { waitUntil: 'load' });
-    await page.locator('main a[href="/tools/open-data"]').click();
-    await expect(page.locator('main h1')).toBeVisible();
+  // #54: the catalog cards link to external portals, so back/forward runs between a portal page and /implementation.
+  test('PW-05 browser back/forward between a tool page and /implementation', async ({ page }) => {
+    await page.goto('/tools/open-data', { waitUntil: 'load' });
+    await page.locator('main a[href="/implementation"]', { hasText: 'Все инструменты' }).click();
+    await expect(page).toHaveURL('/implementation');
     await page.goBack();
-    await expect(page).toHaveURL('/tools');
-    await expect(page.locator('main a[href="/tools/open-data"]')).toBeVisible();
-    await page.goForward();
     await expect(page).toHaveURL('/tools/open-data');
+    await expect(page.locator('main a[href="/implementation"]').first()).toBeVisible();
+    await page.goForward();
+    await expect(page).toHaveURL('/implementation');
   });
 
   test(`PW-06 nested unknown path renders ${NOT_FOUND_MODE} NotFound`, async ({ page }) => {
@@ -168,8 +170,9 @@ test.describe('@regression', () => {
     test(`PW-08 ${route} links to approved portal ${portal} (href only)`, async ({ page }) => {
       await page.goto(route, { waitUntil: 'load' });
       await expect(page.locator(`main a[href="${portal}"]`)).toHaveCount(1);
-      await page.locator('main a[href="/tools"]', { hasText: 'Все инструменты' }).click(); // breadcrumb also links /tools
-      await expect(page).toHaveURL('/tools');
+      // #54: breadcrumb and «Все инструменты» link the catalog at /implementation.
+      await page.locator('main a[href="/implementation"]', { hasText: 'Все инструменты' }).click();
+      await expect(page).toHaveURL('/implementation');
     });
   }
 
@@ -222,11 +225,11 @@ test.describe('@regression', () => {
     await page.locator('header').getByRole('link', { name: 'ENG — English', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/en/community');
-    await expect(page.locator('header nav a[href="/en/tools"]')).toHaveText(headerText('en').tools);
+    await expect(page.locator('header nav a[href="/en/implementation"]')).toHaveText(headerText('en').implementation);
     await page.locator('header').getByRole('link', { name: 'ҚАЗ — Қазақша', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/kk/community');
-    await expect(page.locator('header nav a[href="/kk/tools"]')).toHaveText(headerText('kz').tools);
+    await expect(page.locator('header nav a[href="/kk/implementation"]')).toHaveText(headerText('kz').implementation);
   });
 
   // #26 replaced the burger (#19 D5) with the approved always-visible two-row navigation (Q-OGK-DESIGN-11=A).

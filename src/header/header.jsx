@@ -6,24 +6,25 @@ import styles from './header.module.css';
 
 // v1.2 navigation (Sitemap MVP): four sections; on narrow screens it wraps onto a second row (Q-OGK-DESIGN-11=A), no burger.
 // aria-current is set explicitly per item and drives the active style: "page" on the item's own page; for a section
-// item (Tools) "true" on its child pages instead of a false "page" (#40 AC-01); no attribute on any other item.
+// item (In Kazakhstan, #54) "true" on its child pages /tools/* instead of a false "page" (#40 AC-01); no attribute on
+// any other item.
 const NAV = [
   { to: '/open-government', key: 'openGovernment' },
-  { to: '/tools', key: 'tools', section: true },
+  { to: '/implementation', key: 'implementation', children: '/tools/' },
   { to: '/community', key: 'community' },
   { to: '/about', key: 'aboutProject' },
 ];
 
 function Header() {
   const { t } = useTranslation('header');
-  const pathname = useLocation().pathname.replace(/(.)\/+$/, '$1'); // '/tools/' is the same page as '/tools'
+  const pathname = useLocation().pathname.replace(/(.)\/+$/, '$1'); // '/about/' is the same page as '/about'
   const route = matchUrl(pathname); // #44: a language URL; its menu state is that of the RU page
   const path = route ? route.page.path : pathname;
   // #44 (AC-06): each language is a link to the same page in that language; on the client NotFound (no language URL)
   // it is the home page of that language.
   const currentLang = route ? route.lang : langOfPath(pathname);
   const targetPath = route ? route.page.path : '/';
-  const current = (to, section) => (path === to ? 'page' : section && path.startsWith(`${to}/`) ? 'true' : undefined);
+  const current = (to, children) => (path === to ? 'page' : children && path.startsWith(children) ? 'true' : undefined);
 
   return (
     <header className={styles.top}>
@@ -31,8 +32,8 @@ function Header() {
         <Link className={styles.logo} to="/">OpenGov.kz</Link>
 
         <nav aria-label={t('navLabel')} className={styles.nav}>
-          {NAV.map(({ to, key, section }) => (
-            <Link key={to} to={to} aria-current={current(to, section)}>{t(key)}</Link>
+          {NAV.map(({ to, key, children }) => (
+            <Link key={to} to={to} aria-current={current(to, children)}>{t(key)}</Link>
           ))}
         </nav>
 
