@@ -160,10 +160,11 @@ for (const locale of LOCALES) {
       expect(clipped).toEqual([]);
     });
 
-    test('AC-05 navigation: one CTA to the tools page of the language, three approved sources', async ({ page }) => {
-      const tools = localizedUrl('/tools', locale);
+    // #54: the CTA leads straight to /implementation of the language (former /tools, now a redirect).
+    test('AC-05 navigation: one CTA to the «In Kazakhstan» page of the language, three approved sources', async ({ page }) => {
+      const tools = localizedUrl('/implementation', locale);
       expect(copy.cta.href).toBe(tools);
-      await expect(page.locator(`main a[href="${tools}"]`), 'single link to «Tools»').toHaveCount(1);
+      await expect(page.locator(`main a[href="${tools}"]`), 'single link to «In Kazakhstan»').toHaveCount(1);
       const sources = page.locator('main ul a[href^="https://"]');
       await expect(sources).toHaveCount(3);
       for (let i = 0; i < 3; i++) {

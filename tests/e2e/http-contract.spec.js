@@ -3,7 +3,7 @@
 // Redirects are not followed: every answer is checked as served, then each redirect target is requested once more,
 // so a loop or a false 200 behind a redirect fails.
 import { expect, test } from '@playwright/test';
-import { LANGS, PRERENDERED, fileOf } from '../../src/routing.js';
+import { LANGS, MOVED_URLS, PRERENDERED, fileOf } from '../../src/routing.js';
 import { REMOVED_ROUTES, note } from './helpers.js';
 
 const QUERY = '?pw=1&utm_source=e2e';
@@ -16,6 +16,8 @@ const MATRIX = [
   ...PRERENDERED.map(({ url }) => [`/${fileOf(url)}${QUERY}`, 308, `${url}${QUERY}`]), // query kept
   ...PRERENDERED.filter(({ url }) => url !== '/').map(({ url }) => [`${url}/`, 308, url]), // existing trailing slash contract
   ['/index', 308, '/'],
+  // #54: the former catalog /tools moved to /implementation; each language keeps its prefix, the query is kept.
+  ...MOVED_URLS.flatMap(({ from, to }) => [[from, 308, to], [`/${fileOf(from)}`, 308, to], [`${from}${QUERY}`, 308, `${to}${QUERY}`]]),
   ...homes.filter((h) => h !== '/').flatMap((h) => [[`${h}/index`, 308, h], [`${h}/index.html`, 308, h], [`${h}/`, 308, h]]),
   ['/404', 404], // P0-02=B
   ['/404.html', 200], // P0-02=B: technical page, noindex (checked below)

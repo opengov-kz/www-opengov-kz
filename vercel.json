@@ -12,8 +12,8 @@
       "permanent": true
     },
     {
-      "source": "/tools.html",
-      "destination": "/tools",
+      "source": "/implementation.html",
+      "destination": "/implementation",
       "permanent": true
     },
     {
@@ -57,8 +57,8 @@
       "permanent": true
     },
     {
-      "source": "/kk/tools.html",
-      "destination": "/kk/tools",
+      "source": "/kk/implementation.html",
+      "destination": "/kk/implementation",
       "permanent": true
     },
     {
@@ -102,8 +102,8 @@
       "permanent": true
     },
     {
-      "source": "/en/tools.html",
-      "destination": "/en/tools",
+      "source": "/en/implementation.html",
+      "destination": "/en/implementation",
       "permanent": true
     },
     {
@@ -160,6 +160,36 @@
       "source": "/en/index.html",
       "destination": "/en",
       "permanent": true
+    },
+    {
+      "source": "/tools",
+      "destination": "/implementation",
+      "permanent": true
+    },
+    {
+      "source": "/tools.html",
+      "destination": "/implementation",
+      "permanent": true
+    },
+    {
+      "source": "/kk/tools",
+      "destination": "/kk/implementation",
+      "permanent": true
+    },
+    {
+      "source": "/kk/tools.html",
+      "destination": "/kk/implementation",
+      "permanent": true
+    },
+    {
+      "source": "/en/tools",
+      "destination": "/en/implementation",
+      "permanent": true
+    },
+    {
+      "source": "/en/tools.html",
+      "destination": "/en/implementation",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -168,8 +198,8 @@
       "destination": "/open-government.html"
     },
     {
-      "source": "/tools",
-      "destination": "/tools.html"
+      "source": "/implementation",
+      "destination": "/implementation.html"
     },
     {
       "source": "/tools/open-data",
@@ -204,8 +234,8 @@
       "destination": "/kk/open-government.html"
     },
     {
-      "source": "/kk/tools",
-      "destination": "/kk/tools.html"
+      "source": "/kk/implementation",
+      "destination": "/kk/implementation.html"
     },
     {
       "source": "/kk/tools/open-data",
@@ -240,8 +270,8 @@
       "destination": "/en/open-government.html"
     },
     {
-      "source": "/en/tools",
-      "destination": "/en/tools.html"
+      "source": "/en/implementation",
+      "destination": "/en/implementation.html"
     },
     {
       "source": "/en/tools/open-data",

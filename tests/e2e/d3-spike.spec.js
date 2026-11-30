@@ -204,25 +204,22 @@ test.describe('@d3 #44 language URLs', () => {
     await expectHead(page, find(EN, '/'));
 
     // #44 Phase 1 (F-06 removed): every menu item is a language URL, the language stays in the URL.
-    for (const path of ['/open-government', '/tools', '/community', '/about']) {
+    for (const path of ['/open-government', '/implementation', '/community', '/about']) {
       await page.locator(`header nav a[href="${urlOf(EN, path)}"]`).click();
       await expect(page).toHaveURL(urlOf(EN, path));
       await expect(page.locator('main h1')).toHaveText(h1Of(find(EN, path)));
       await expectHead(page, find(EN, path)); // no duplicates or stale tags of the previous page (AC-08)
     }
 
-    await page.locator('header nav a[href="/en/tools"]').click();
-    await page.locator('main a[href="/en/tools/legal-acts"]').first().click(); // catalog card keeps /en
-    await expect(page).toHaveURL('/en/tools/legal-acts');
-    await expectHead(page, find(EN, '/tools/legal-acts'));
-
-    await page.locator('main a[href="/en/tools"]').first().click(); // breadcrumb / «All tools» keep /en
-    await expect(page).toHaveURL('/en/tools');
-    await expectHead(page, find(EN, '/tools'));
+    // #54: the catalog cards link to the government portals (no internal link to /tools/* any more); the way back
+    // from a portal page (breadcrumb / «All tools») is covered in regression.spec.js PW-05/PW-08.
+    await page.locator('header nav a[href="/en/implementation"]').click();
+    await expect(page).toHaveURL('/en/implementation');
+    await expectHead(page, find(EN, '/implementation'));
 
     await langLinks(page).nth(0).click();
-    await expect(page).toHaveURL('/tools');
-    await expectHead(page, find(RU, '/tools'));
+    await expect(page).toHaveURL('/implementation');
+    await expectHead(page, find(RU, '/implementation'));
     expect(await page.evaluate(() => window.__spa), 'the whole walk is SPA navigation').toBe(1);
     expect(errors).toEqual([]);
   });

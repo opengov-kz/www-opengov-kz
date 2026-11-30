@@ -2,7 +2,9 @@
 // locale JSON, so a drift in either place fails AC-IMP-03). "OpenGov.kz" is plain text, never a Notion auto-link.
 // Sources: / /community /about — RU master 06.11.2026 + ED-03 SEO, KK/EN masters (Q-OGK-ED-05-05=A);
 // /open-government — RU master text, KK and EN Approved 30.11.2026 incl. SEO (#52);
-// /tools* — ED-TOOLS-05 RU, ED-TOOLS KK/EN and ED-TOOLS SEO (Approved 05.11.2026).
+// /tools/* — ED-TOOLS-05 RU, ED-TOOLS KK/EN and ED-TOOLS SEO (Approved 05.11.2026);
+// /implementation (#54) — H1 from the Notion page «В Казахстане — мастер-текст RU, KK, EN и компоновка» (01.12.2026);
+// that page gives no SEO texts: title = H1 + « — OpenGov.kz», description = the first two sentences of the intro.
 export const APPROVED = {
   '/': {
     ru: {
@@ -38,21 +40,21 @@ export const APPROVED = {
       description: 'Learn how to find draft decisions, propose changes and check results. Explore the principles of open government and the tools available in Kazakhstan.',
     },
   },
-  '/tools': {
+  '/implementation': {
     ru: {
-      h1: 'Инструменты открытого правительства в Казахстане',
-      title: 'Инструменты открытого правительства в Казахстане — OpenGov.kz',
-      description: 'Открытые данные, бюджеты и проекты НПА: три государственных портала Казахстана, их назначение и ссылки на официальные ресурсы.',
+      h1: 'Как устроено открытое правительство в Казахстане',
+      title: 'Как устроено открытое правительство в Казахстане — OpenGov.kz',
+      description: 'Казахстанские госорганы публикуют открытые данные, бюджетные документы и проекты новых правил. По этим материалам можно узнать, на что выделили деньги и какие изменения готовят.',
     },
     kz: {
-      h1: 'Қазақстандағы ашық үкімет құралдары',
-      title: 'Қазақстандағы ашық үкімет құралдары — OpenGov.kz',
-      description: 'Ашық деректер, бюджеттер және НҚА жобалары: Қазақстандағы үш мемлекеттік порталдың мақсаты мен ресми сілтемелері.',
+      h1: 'Қазақстанда ашық үкімет қалай жұмыс істейді?',
+      title: 'Қазақстанда ашық үкімет қалай жұмыс істейді? — OpenGov.kz',
+      description: 'Қазақстанның мемлекеттік органдары ашық деректерді, бюджет құжаттарын және жаңа ережелердің жобаларын жариялайды. Осы материалдардан қаржының неге бөлінгенін және қандай өзгерістер жоспарланғанын білуге болады.',
     },
     en: {
-      h1: 'Open Government Tools in Kazakhstan',
-      title: 'Open Government Tools in Kazakhstan — OpenGov.kz',
-      description: 'Explore Kazakhstan’s open data, budget and draft legal act portals, with practical introductions and links to official resources.',
+      h1: 'How open government works in Kazakhstan',
+      title: 'How open government works in Kazakhstan — OpenGov.kz',
+      description: 'Public authorities in Kazakhstan publish open data, budget documents and draft rules. You can use these materials to see what public money has been allocated for and what changes are being planned.',
     },
   },
   '/tools/open-data': {

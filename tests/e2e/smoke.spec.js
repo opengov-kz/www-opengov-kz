@@ -26,7 +26,7 @@ test.describe('@smoke', () => {
     });
   }
 
-  for (const route of ['/', '/tools']) {
+  for (const route of ['/', '/implementation']) {
     for (const locale of LOCALES) {
       test(`PW-03 locale ${locale.key} on ${route}: switch works and html lang is ${locale.htmlLang}`, async ({ page }) => {
         await page.goto(route, { waitUntil: 'load' });
@@ -104,6 +104,6 @@ test.describe('@smoke', () => {
       await expect(page.locator('header ul a[hreflang]').getByText(locale.button, { exact: true })).toBeVisible();
     }
     await expect(page.locator('header ul button'), 'no language buttons (#44 Phase 1)').toHaveCount(0);
-    await expect(page.locator('header nav a[href="/tools"]')).toHaveText(headerText('ru').tools);
+    await expect(page.locator('header nav a[href="/implementation"]')).toHaveText(headerText('ru').implementation);
   });
 });

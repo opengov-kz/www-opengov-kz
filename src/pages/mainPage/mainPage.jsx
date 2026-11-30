@@ -52,7 +52,7 @@ function MainPage() {
                                 </article>
                             ))}
                         </div>
-                        <Link className={`${s.btn} ${s.secondary} ${s.section_cta}`} to="/tools">{t('tools.cta')}</Link>
+                        <Link className={`${s.btn} ${s.secondary} ${s.section_cta}`} to="/implementation">{t('tools.cta')}</Link>
                     </div>
                 </section>
 

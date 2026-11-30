@@ -3,17 +3,18 @@ import { expect, test } from '@playwright/test';
 import { LANGS, PRERENDERED, langOf, urlOf } from '../../src/routing.js';
 
 // The 9 SPA routes declared in src/App.jsx: 8 MVP routes of design v1.2 (#26) + /projects «Areas of work» (#14, not in the menu).
-export const MVP_ROUTES = ['/', '/open-government', '/tools', '/tools/open-data', '/tools/open-budgets',
+// #54: the catalog moved from /tools to /implementation; /tools, /kk/tools and /en/tools are 308 redirects (MOVED_URLS).
+export const MVP_ROUTES = ['/', '/open-government', '/implementation', '/tools/open-data', '/tools/open-budgets',
   '/tools/legal-acts', '/community', '/about'];
 export const LEGACY_ROUTES = ['/projects'];
 export const ROUTES = [...MVP_ROUTES, ...LEGACY_ROUTES];
 // Removed in #28 (Q-OGK-MVP-RB-04=A): no route, no vercel.json rewrite, HTTP 404 on Vercel.
 export const REMOVED_ROUTES = ['/aboutMe', '/news', '/newsDetail', '/projectDetail', '/members', '/membersDetail'];
 // Q-OGK-TEST-15=A P0 Smoke sample; /projects is reachability only (content owned by #14).
-export const P0_ROUTES = ['/', '/tools', '/tools/open-data', '/projects'];
+export const P0_ROUTES = ['/', '/implementation', '/tools/open-data', '/projects'];
 export const UNKNOWN_ROUTE = '/pw-e2e-unknown-route';
 // v1.2 header navigation (#26); the logo links to '/'.
-export const HEADER_LINKS = ['/open-government', '/tools', '/community', '/about'];
+export const HEADER_LINKS = ['/open-government', '/implementation', '/community', '/about'];
 
 // i18next key -> header button label -> semantic HTML lang (Q-OGK-TEST-12=A: kz -> kk).
 export const LOCALES = [
@@ -33,7 +34,7 @@ export const note = (type, description) => test.info().annotations.push({ type, 
 // #44: URLs of src/routing.js (language URLs, all prerendered): RU unprefixed, /kk and /en.
 export const LANGUAGE_URLS = PRERENDERED.map((r) => r.url);
 export const homeOf = (key) => urlOf(langOf(key), '/');
-// URL of the RU route `path` in the language of `locale` (a LOCALES entry), e.g. ('/tools', kz) -> '/kk/tools'.
+// URL of the RU route `path` in the language of `locale` (a LOCALES entry), e.g. ('/implementation', kz) -> '/kk/implementation'.
 export const localizedUrl = (path, locale) => urlOf(langOf(locale.key), path);
 // Header menu link of the RU route `path` in the language of `locale`.
 export const navLink = (page, path, locale = LOCALES[0]) => page.locator(`header nav a[href="${localizedUrl(path, locale)}"]`);
@@ -46,7 +47,7 @@ export async function setLocale(page, locale) {
   expect(route, `setLocale on a language URL, got ${page.url()}`).toBeTruthy();
   await page.locator('header ul a[hreflang]', { hasText: locale.button }).click();
   await expect(page).toHaveURL(urlOf(LANGS.find((l) => l.key === locale.key), route.page.path));
-  await expect(navLink(page, '/tools', locale)).toHaveText(headerText(locale.key).tools);
+  await expect(navLink(page, '/implementation', locale)).toHaveText(headerText(locale.key).implementation);
   await expect(page.locator('html')).toHaveAttribute('lang', locale.htmlLang);
 }
 

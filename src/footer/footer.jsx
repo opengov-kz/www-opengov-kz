@@ -6,7 +6,7 @@ import styles from './footer.module.css';
 const LINKS = [
   { to: '/', key: 'home' },
   { to: '/open-government', key: 'openGovernment' },
-  { to: '/tools', key: 'tools' },
+  { to: '/implementation', key: 'implementation' },
   { to: '/community', key: 'community' },
   { to: '/about', key: 'aboutProject' },
 ];

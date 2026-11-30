@@ -138,7 +138,7 @@ function OpenGovernmentPage() {
                 <section>
                     <div className={s.wrap}>
                         <h2>{t('kazakhstan.title')}</h2>
-                        <Link className={`${s.btn} ${s.section_cta}`} to="/tools">{t('kazakhstan.cta')}</Link>
+                        <Link className={`${s.btn} ${s.section_cta}`} to="/implementation">{t('kazakhstan.cta')}</Link>
                     </div>
                 </section>
             </main>
