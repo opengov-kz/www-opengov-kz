@@ -40,12 +40,11 @@ function approved(key) {
 }
 
 // Rendered text blocks of main in document order: headings, paragraphs, list items (step text without its number,
-// source links without the ↗ marker and the hidden "(external site)"). Breadcrumbs and the CTA link are excluded.
+// source links without the ↗ marker and the hidden "(external site)"). The CTA link is excluded.
 const renderedBlocks = (page) => page.evaluate(() => {
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
   const out = [];
   for (const el of document.querySelectorAll('main h1, main h2, main h3, main p, main li')) {
-    if (el.closest('nav')) continue;
     if (el.tagName === 'LI' && el.querySelector('h3, p')) continue; // element rows: their h3 and p are blocks
     if (el.tagName === 'LI' && el.parentElement.tagName === 'OL') { out.push(norm(el.children[1].textContent)); continue; }
     const a = el.tagName === 'LI' && el.querySelector('a[href^="http"]');
@@ -75,6 +74,11 @@ for (const locale of LOCALES) {
       await expect(page.locator('main h2'), 'seven h2 after the first screen = eight sections').toHaveCount(7);
       expect(await renderedBlocks(page)).toEqual(copy.blocks);
       await expect(page.locator('main a', { hasText: copy.cta.label })).toHaveCount(1);
+      // §4 school example on the plain section background, no separate panel (PO clarification 30.11.2026).
+      const example = page.locator('main section').nth(2);
+      const exampleBg = await example.locator('h2 + div').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).paddingLeft]);
+      expect(exampleBg, 'example without its own background or padding').toEqual(['rgba(0, 0, 0, 0)', '0px']);
+      await expect(example.locator('h2 + div p')).toHaveCount(2);
       note('ac-01', `${url}: ${copy.blocks.length} blocks, title and description match the fixture`);
     });
 
@@ -86,7 +90,8 @@ for (const locale of LOCALES) {
       await expect(img).toHaveCount(1);
       expect(await img.getAttribute('src')).toBe('/illustrations/hero-open-government-desktop-1200w.webp');
       await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
-      await expect(h.locator('a:not(nav a), button'), 'no button or link in the first screen').toHaveCount(0);
+      await expect(h.locator('a, button'), 'no button or link in the first screen').toHaveCount(0);
+      await expect(h.locator('nav'), 'no breadcrumbs in the first screen (PO clarification 30.11.2026)').toHaveCount(0);
       const text = await h.locator('h1').boundingBox();
       const lastP = await h.locator('p').last().boundingBox();
       const pic = await h.locator('picture').boundingBox();

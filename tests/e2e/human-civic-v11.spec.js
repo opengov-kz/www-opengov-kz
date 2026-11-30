@@ -12,7 +12,8 @@ const HERO = {
   '/tools/open-budgets': 'hero-open-budgets', '/tools/legal-acts': 'hero-legal-acts',
 };
 const ROUTES = [...Object.keys(HERO), '/projects'];
-const CRUMBS = ['/open-government', '/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
+// #52 (PO clarification 30.11.2026): /open-government has no breadcrumbs any more.
+const CRUMBS = ['/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
 const TOOL_ICONS = ['icon-open-data', 'icon-open-budgets', 'icon-legal-acts'];
 const GLYPHS = /[◈▤▥▣]/;
 

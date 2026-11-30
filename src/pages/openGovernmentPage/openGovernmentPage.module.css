@@ -84,9 +84,8 @@
     overflow-wrap: break-word;
 }
 
-/* §4 Practical example on a soft background. */
+/* §4 Practical example on the plain section background, no panel (PO clarification 30.11.2026). */
 .example {
-    padding: 26px;
     max-width: 78ch;
 }
 
@@ -164,8 +163,7 @@
 }
 
 @media (max-width: 560px) {
-    .scenario,
-    .example {
+    .scenario {
         padding: 20px;
     }
 }

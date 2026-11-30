@@ -8,7 +8,8 @@ import usePageMeta from '../../usePageMeta';
 import s from '../../ui/page.module.css';
 import o from './openGovernmentPage.module.css';
 
-// /open-government (#52): RU master text, KK and EN Approved 30.11.2026, layout Approved 30.11.2026 (eight sections).
+// /open-government (#52): RU master text, KK and EN Approved 30.11.2026, layout Approved 30.11.2026 (eight sections);
+// PO clarification 30.11.2026: no breadcrumbs in the first screen, the school example on the plain section background.
 // The page-specific layout lives in openGovernmentPage.module.css; the shared Hero and page styles are unchanged.
 const SOURCES = [
     'https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0438',
@@ -34,7 +35,6 @@ function Steps({ steps }) {
 
 function OpenGovernmentPage() {
     const { t } = useTranslation('openGovernmentPage');
-    const { t: th } = useTranslation('header');
     usePageMeta(t('seoTitle'), t('seoDescription'));
     const list = (key) => t(key, { returnObjects: true });
     const rich = (key) => <Trans t={t} i18nKey={key} components={{ strong: <strong /> }} />;
@@ -44,7 +44,6 @@ function OpenGovernmentPage() {
             <Header />
             <main className={s.page}>
                 <Hero
-                    crumbs={[{ to: '/', label: th('home') }, { to: '/open-government', label: th('openGovernment') }]}
                     title={t('hero.title')}
                     image="hero-open-government"
                 >
@@ -83,7 +82,7 @@ function OpenGovernmentPage() {
                 <section>
                     <div className={s.wrap}>
                         <h2>{t('practice.title')}</h2>
-                        <div className={`${o.example} ${o.soft}`}>
+                        <div className={o.example}>
                             <p>{rich('practice.p1')}</p>
                             <p>{rich('practice.p2')}</p>
                         </div>
