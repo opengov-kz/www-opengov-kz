@@ -2,7 +2,6 @@
 // illustrations on grid B (Q-1=A), four approved SVG icons — 48 px on the /tools cards, 96/64 px in the /projects
 // plaque (Q-3=A) — and /projects without a Hero illustration. Matrix: 6 routes × RU/KK/EN × 10 widths × DPR 1/2 = 360
 // combinations, run once in the desktop project; every combination is recorded as a `hc11` annotation.
-import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { LANGS, urlOf } from '../../src/routing.js';
 import { note, overflow } from './helpers.js';
@@ -13,10 +12,10 @@ const HERO = {
   '/tools/open-budgets': 'hero-open-budgets', '/tools/legal-acts': 'hero-legal-acts',
 };
 const ROUTES = [...Object.keys(HERO), '/projects'];
-const CRUMBS = ['/open-government', '/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
+// #52 (PO clarification 30.11.2026): /open-government has no breadcrumbs any more.
+const CRUMBS = ['/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
 const TOOL_ICONS = ['icon-open-data', 'icon-open-budgets', 'icon-legal-acts'];
 const GLYPHS = /[◈▤▥▣]/;
-const eyebrow = (lang) => JSON.parse(readFileSync(new URL(`../../src/locales/${lang.key}/openGovernmentPage.json`, import.meta.url), 'utf8')).hero.eyebrow;
 
 async function heroImage(img) {
   await img.scrollIntoViewIfNeeded();
@@ -114,7 +113,6 @@ for (const dpr of [1, 2]) {
             }
 
             if (CRUMBS.includes(route)) await expect.soft(hero.locator('nav ol'), `${label}: breadcrumbs kept`).toHaveCount(1);
-            if (route === '/open-government') await expect.soft(hero.getByText(eyebrow(lang), { exact: true }), `${label}: eyebrow kept`).toHaveCount(1);
 
             if (route === '/tools') {
               const icons = page.locator('main section li [aria-hidden="true"] img');

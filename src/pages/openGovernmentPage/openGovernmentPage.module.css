@@ -1,0 +1,169 @@
+/* /open-government layout (#52, layout Approved 30.11.2026). Page-only classes on top of src/ui/page.module.css. */
+
+.soft {
+    background: #e7f3f4;
+    border-radius: 16px;
+}
+
+/* §2 Two scenarios: side by side on wide screens, one after the other at <=800px. */
+.scenarios {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+.scenario {
+    padding: 26px;
+    min-width: 0;
+}
+
+.scenario h3 {
+    overflow-wrap: break-word;
+}
+
+.steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Circle (40px) left, text right. The text's first line (16px x 1.6 = 25.6px) is centred on the circle. */
+.step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 16px;
+    padding-bottom: 20px;
+    color: var(--og-text);
+}
+
+.step:last-child {
+    padding-bottom: 0;
+}
+
+.num {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--og-blue);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1;
+    position: relative;
+    z-index: 1;
+}
+
+.step_text {
+    padding-top: 7px;
+    overflow-wrap: break-word;
+    min-width: 0;
+}
+
+/* Vertical line through the circle centres, from the bottom of this circle to the top of the next one. */
+.line {
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: 0;
+    width: 2px;
+    background: var(--og-blue);
+}
+
+/* §3 and §6: three columns on wide screens, one after the other at <=800px. */
+.cols3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.cols3 > * {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+/* §4 Practical example on the plain section background, no panel (PO clarification 30.11.2026). */
+.example {
+    max-width: 78ch;
+}
+
+/* §5 Five text rows: title left of the description, above it at <=800px. */
+.rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 12px 30px;
+    padding: 20px 0;
+    border-top: 1px solid var(--og-line);
+}
+
+.row:last-child {
+    border-bottom: 1px solid var(--og-line);
+}
+
+.row h3,
+.row p {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.row p {
+    color: var(--og-text);
+}
+
+/* §6 Three groups of three points. */
+.group h3 {
+    margin-bottom: 12px;
+}
+
+.points {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--og-text);
+}
+
+.points li {
+    list-style: disc;
+    margin: 0 0 12px;
+}
+
+.points strong {
+    color: var(--og-navy);
+}
+
+/* §7 Three source links that wrap to the available width. */
+.sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sources li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+    .scenarios,
+    .cols3,
+    .row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .scenario {
+        padding: 20px;
+    }
+}

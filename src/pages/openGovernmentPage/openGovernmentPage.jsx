@@ -1,21 +1,40 @@
-import { Fragment } from 'react';
-import Link from '../../ui/link';
 import { Trans, useTranslation } from 'react-i18next';
+import Link from '../../ui/link';
 import Header from '../../header/header';
 import Footer from '../../footer/footer';
 import Hero from '../../ui/hero';
 import ExternalLink from '../../ui/externalLink';
 import usePageMeta from '../../usePageMeta';
 import s from '../../ui/page.module.css';
+import o from './openGovernmentPage.module.css';
 
-// /open-government, RU/KK/EN Approved 03.11.2026 incl. embedded SEO (Q-OGK-CKM-12-SEO-01=A). The §8 editors' note
-// on confirming a contact channel is not reader text and is not rendered (as in prototype v1.2).
-const ELEMENT_ROUTES = ['/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
-const SOURCES = ['https://www.opengovpartnership.org/', 'https://www.oecd.org/', 'https://sdgs.un.org/goals/goal16'];
+// /open-government (#52): RU master text, KK and EN Approved 30.11.2026, layout Approved 30.11.2026 (eight sections);
+// PO clarification 30.11.2026: no breadcrumbs in the first screen, the school example on the plain section background.
+// The page-specific layout lives in openGovernmentPage.module.css; the shared Hero and page styles are unchanged.
+const SOURCES = [
+    'https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0438',
+    'https://www.opengovpartnership.org/',
+    'https://sdgs.un.org/goals/goal16',
+];
+
+// One scenario: numbered circle left, full text right; a line joins the circles from the first to the last step.
+// role="list" keeps list semantics in WebKit, where list-style: none drops them; the number stays readable text.
+function Steps({ steps }) {
+    return (
+        <ol className={o.steps} role="list">
+            {steps.map((text, i) => (
+                <li key={i} className={o.step}>
+                    <span className={o.num}>{i + 1}</span>
+                    <span className={o.step_text}>{text}</span>
+                    {i < steps.length - 1 && <span className={o.line} aria-hidden="true" />}
+                </li>
+            ))}
+        </ol>
+    );
+}
 
 function OpenGovernmentPage() {
     const { t } = useTranslation('openGovernmentPage');
-    const { t: th } = useTranslation('header');
     usePageMeta(t('seoTitle'), t('seoDescription'));
     const list = (key) => t(key, { returnObjects: true });
     const rich = (key) => <Trans t={t} i18nKey={key} components={{ strong: <strong /> }} />;
@@ -25,89 +44,78 @@ function OpenGovernmentPage() {
             <Header />
             <main className={s.page}>
                 <Hero
-                    crumbs={[{ to: '/', label: th('home') }, { to: '/open-government', label: th('openGovernment') }]}
-                    eyebrow={t('hero.eyebrow')}
                     title={t('hero.title')}
                     image="hero-open-government"
                 >
-                    <p className={s.lead}><strong>{t('hero.definition')}</strong></p>
-                    <p className={s.lead}>{t('hero.text')}</p>
-                    <div className={s.actions}>
-                        <Link className={s.btn} to="/tools">{t('hero.cta')}</Link>
-                    </div>
+                    <p className={s.lead}>{rich('hero.p1')}</p>
+                    <p className={s.lead}>{rich('hero.p2')}</p>
                 </Hero>
 
                 <section>
                     <div className={s.wrap}>
                         <h2>{t('comparison.title')}</h2>
-                        <div className={`${s.grid} ${s.two}`}>
+                        <div className={o.scenarios}>
                             {['before', 'after'].map((key) => (
-                                <article key={key} className={s.card}>
+                                <div key={key} className={`${o.scenario}${key === 'after' ? ` ${o.soft}` : ''}`} data-scenario={key}>
                                     <h3>{t(`comparison.${key}.title`)}</h3>
-                                    <ol className={s.steps}>
-                                        {list(`comparison.${key}.steps`).map((_, i) => (
-                                            <li key={i}>{rich(`comparison.${key}.steps.${i}`)}</li>
-                                        ))}
-                                    </ol>
-                                </article>
+                                    <Steps steps={list(`comparison.${key}.steps`)} />
+                                </div>
                             ))}
                         </div>
-                        <p className={`${s.notice} ${s.section_note}`}>{rich('comparison.note')}</p>
                     </div>
                 </section>
 
                 <section>
                     <div className={s.wrap}>
                         <h2>{t('principles.title')}</h2>
-                        <div className={s.grid}>
-                            {list('principles.items').map((item, i) => (
+                        <div className={o.cols3}>
+                            {list('principles.items').map((item) => (
                                 <article key={item.title} className={s.card}>
                                     <h3>{item.title}</h3>
                                     <p>{item.text}</p>
-                                    <p>{rich(`principles.items.${i}.example`)}</p>
                                 </article>
                             ))}
                         </div>
-                        <p className={s.section_note}>{rich('principles.summary')}</p>
                     </div>
                 </section>
 
                 <section>
                     <div className={s.wrap}>
                         <h2>{t('practice.title')}</h2>
-                        <p className={s.readable_p}>{t('practice.p1')}</p>
-                        <p className={s.readable_p}>{rich('practice.p2')}</p>
-                    </div>
-                </section>
-
-                <section>
-                    <div className={s.wrap}>
-                        <h2>{t('elements.title')}</h2>
-                        <div className={s.grid}>
-                            {list('elements.items').map((item, i) => (
-                                <article key={item.title} className={s.card}>
-                                    <h3>{item.title}</h3>
-                                    <p>{item.text}</p>
-                                    {ELEMENT_ROUTES[i] && (
-                                        <Link className={`${s.btn} ${s.secondary}`} to={ELEMENT_ROUTES[i]}>{item.cta}</Link>
-                                    )}
-                                </article>
-                            ))}
+                        <div className={o.example}>
+                            <p>{rich('practice.p1')}</p>
+                            <p>{rich('practice.p2')}</p>
                         </div>
                     </div>
                 </section>
 
                 <section>
                     <div className={s.wrap}>
-                        <h2>{t('audiences.title')}</h2>
-                        <div className={s.grid}>
-                            {list('audiences.items').map((item, i) => (
-                                <article key={item.title} className={s.card}>
+                        <h2>{t('elements.title')}</h2>
+                        <ul className={o.rows} role="list">
+                            {list('elements.items').map((item) => (
+                                <li key={item.title} className={o.row}>
                                     <h3>{item.title}</h3>
-                                    {item.points.map((_, j) => (
-                                        <p key={j}>{rich(`audiences.items.${i}.points.${j}`)}</p>
-                                    ))}
-                                </article>
+                                    <p>{item.text}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <div className={s.wrap}>
+                        <h2>{t('audiences.title')}</h2>
+                        <div className={o.cols3}>
+                            {list('audiences.items').map((group) => (
+                                <div key={group.title} className={o.group}>
+                                    <h3>{group.title}</h3>
+                                    <ul className={o.points}>
+                                        {group.points.map((point) => (
+                                            <li key={point.title}><strong>{point.title}</strong> {point.text}</li>
+                                        ))}
+                                    </ul>
+                                </div>
                             ))}
                         </div>
                     </div>
@@ -116,37 +124,21 @@ function OpenGovernmentPage() {
                 <section>
                     <div className={s.wrap}>
                         <h2>{t('international.title')}</h2>
-                        <p className={s.readable_p}>{rich('international.p1')}</p>
-                        <p className={s.readable_p}>{rich('international.p2')}</p>
-                        <p className={s.readable_p}>
-                            {t('international.sourcesLabel')}{' '}
+                        <p className={s.readable_p}>{t('international.text')}</p>
+                        <ul className={o.sources} role="list">
                             {list('international.sources').map((label, i) => (
-                                <Fragment key={SOURCES[i]}>
-                                    {i > 0 && ', '}
+                                <li key={SOURCES[i]}>
                                     <ExternalLink className={s.inline_link} href={SOURCES[i]}>{label}</ExternalLink>
-                                </Fragment>
+                                </li>
                             ))}
-                            .
-                        </p>
+                        </ul>
                     </div>
                 </section>
 
                 <section>
                     <div className={s.wrap}>
                         <h2>{t('kazakhstan.title')}</h2>
-                        <p className={s.readable_p}>{t('kazakhstan.text')}</p>
                         <Link className={`${s.btn} ${s.section_cta}`} to="/tools">{t('kazakhstan.cta')}</Link>
-                        <div className={`${s.grid} ${s.two} ${s.next_steps}`}>
-                            <div>
-                                <p>{t('kazakhstan.aboutQuestion')}</p>
-                                <Link className={`${s.btn} ${s.secondary}`} to="/about">{t('kazakhstan.aboutCta')}</Link>
-                            </div>
-                            <div>
-                                <p>{t('kazakhstan.communityQuestion')}</p>
-                                <Link className={`${s.btn} ${s.secondary}`} to="/community">{t('kazakhstan.communityCta')}</Link>
-                            </div>
-                        </div>
-                        <p className={s.section_note}><em>{t('kazakhstan.disclaimer')}</em></p>
                     </div>
                 </section>
             </main>
