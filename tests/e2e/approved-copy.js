@@ -1,7 +1,7 @@
 // Approved H1 + SEO per MVP route and locale, copied by hand from the Notion SSOT (not read from the app's
 // locale JSON, so a drift in either place fails AC-IMP-03). "OpenGov.kz" is plain text, never a Notion auto-link.
 // Sources: / /community /about — RU master 06.11.2026 + ED-03 SEO, KK/EN masters (Q-OGK-ED-05-05=A);
-// /open-government — RU/KK/EN Approved 03.11.2026 incl. embedded SEO (Q-OGK-CKM-12-SEO-01=A);
+// /open-government — RU master text, KK and EN Approved 30.11.2026 incl. SEO (#52);
 // /tools* — ED-TOOLS-05 RU, ED-TOOLS KK/EN and ED-TOOLS SEO (Approved 05.11.2026).
 export const APPROVED = {
   '/': {
@@ -25,17 +25,17 @@ export const APPROVED = {
     ru: {
       h1: 'Что такое открытое правительство?',
       title: 'Что такое открытое правительство в Казахстане — OpenGov.kz',
-      description: 'Прозрачность, участие граждан и подотчётность: как работает открытое правительство, кому оно полезно и какие инструменты существуют в Казахстане.',
+      description: 'Как узнать о проектах решений, предложить изменения и проверить результат. Принципы открытого правительства и инструменты Казахстана.',
     },
     kz: {
       h1: 'Ашық үкімет дегеніміз не?',
-      title: 'Қазақстандағы ашық үкімет дегеніміз не — OpenGov.kz',
-      description: 'Ашықтық, азаматтардың қатысуы және есеп берушілік: ашық үкімет қалай жұмыс істейді, оның пайдасы және Қазақстандағы құралдар.',
+      title: 'Қазақстандағы ашық үкімет дегеніміз не? — OpenGov.kz',
+      description: 'Шешім жобалары туралы қалай білуге, өзгеріс ұсынуға және нәтижені тексеруге болады? Ашық үкімет қағидаттары мен Қазақстандағы құралдар.',
     },
     en: {
       h1: 'What is open government?',
-      title: 'What Is Open Government in Kazakhstan? — OpenGov.kz',
-      description: 'Transparency, public participation and accountability: how open government works, why it matters and which tools exist in Kazakhstan.',
+      title: 'What is open government in Kazakhstan? — OpenGov.kz',
+      description: 'Learn how to find draft decisions, propose changes and check results. Explore the principles of open government and the tools available in Kazakhstan.',
     },
   },
   '/tools': {
@@ -142,7 +142,7 @@ export const APPROVED = {
   },
 };
 
-// Approved independence disclaimer (/open-government §8), shown in the footer of every page.
+// Approved independence disclaimer, shown in the footer of every page (no longer part of /open-government since #52).
 export const DISCLAIMER = {
   ru: 'OpenGov.kz — независимая гражданская инициатива. Этот сайт не является официальным государственным ресурсом.',
   kz: 'OpenGov.kz — тәуелсіз азаматтық бастама. Бұл сайт ресми мемлекеттік ресурс емес.',

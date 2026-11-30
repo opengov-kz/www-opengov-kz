@@ -167,7 +167,7 @@ test.describe('@redesign', () => {
 
   test('AC-IMP-04 official and international outbound links', async ({ page }) => {
     await page.goto('/open-government', { waitUntil: 'load' });
-    for (const href of ['https://www.opengovpartnership.org/', 'https://www.oecd.org/', 'https://sdgs.un.org/goals/goal16']) {
+    for (const href of ['https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0438', 'https://www.opengovpartnership.org/', 'https://sdgs.un.org/goals/goal16']) { // #52
       await expect(page.locator(`main a[href="${href}"]`)).toHaveAttribute('rel', 'noopener');
     }
     for (const [route, url] of [['/tools/open-data', 'https://data.egov.kz/'], ['/tools/open-budgets', 'https://budget.egov.kz/'],
