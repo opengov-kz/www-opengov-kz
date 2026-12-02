@@ -5,7 +5,8 @@ import { expect, test } from '@playwright/test';
 import { LOCALES, localizedUrl, mainPageText, note, overflow, setLocale } from './helpers.js';
 
 const WIDTHS = [1440, 1024, 801, 800, 799, 768, 561, 560, 559, 390, 375, 320];
-const TARGETS = { '/': 'hero-home-desktop', '/community': 'hero-community', '/about': 'hero-about' };
+// #56: /community has a one-column first screen without an illustration (community.spec.js).
+const TARGETS = { '/': 'hero-home-desktop', '/about': 'hero-about' };
 const desktopOnly = (testInfo) => test.skip(testInfo.project.name !== 'desktop-1440', 'viewport matrix runs once, in desktop project');
 
 // Expected composition: community/about switch to their own mobile files at <=560px (F-06=B); home has one.
