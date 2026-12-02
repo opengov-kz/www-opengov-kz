@@ -5,6 +5,8 @@
 // /tools/* — ED-TOOLS-05 RU, ED-TOOLS KK/EN and ED-TOOLS SEO (Approved 05.11.2026);
 // /implementation (#54) — H1 from the Notion page «В Казахстане — мастер-текст RU, KK, EN и компоновка» (01.12.2026);
 // that page gives no SEO texts: title = H1 + « — OpenGov.kz», description = the first two sentences of the intro.
+// /community (#56) — H1 from «Сообщество /community — мастер-текст RU, KK, EN и компоновка» (01.12.2026); the SEO
+// title and description stay as before by the #56 Start Gate.
 export const APPROVED = {
   '/': {
     ru: {
@@ -110,17 +112,17 @@ export const APPROVED = {
   },
   '/community': {
     ru: {
-      h1: 'Обсудим, как сделать государство открытее',
+      h1: 'Ваш опыт поможет сделать государство открытее',
       title: 'Сообщество и участие — OpenGov.kz',
       description: 'Предложите тему для анализа и узнайте о сотрудничестве по открытым данным, законодательству и открытому правительству в Казахстане. Сообщество формируется.',
     },
     kz: {
-      h1: 'Мемлекетті қалай ашығырақ етуге болатынын талқылайық',
+      h1: 'Тәжірибеңіз мемлекеттің ашық болуына көмектеседі',
       title: 'Қауымдастық және қатысу — OpenGov.kz',
       description: 'Қазақстандағы ашық деректер, заңнама және ашық үкімет бойынша тақырып ұсыныңыз, ынтымақтастық мүмкіндіктерімен танысыңыз. Қауымдастық қалыптасу кезеңінде.',
     },
     en: {
-      h1: "Let's discuss how to make government more open",
+      h1: 'Your expertise can help make government more open',
       title: 'Community and Participation — OpenGov.kz',
       description: 'Suggest a topic and explore ways to collaborate on open data, legislation and open government in Kazakhstan. The community is being formed.',
     },

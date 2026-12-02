@@ -1,4 +1,5 @@
-// Issue #42: Hero A2L-S panorama on /community and /about (Q-OGK-HC-V2-DEC-01=A, Q-INT-01/02=A).
+// Issue #42: Hero A2L-S panorama on /about (Q-OGK-HC-V2-DEC-01=A, Q-INT-01/02=A). /community left the panorama in #56
+// (one-column first screen, community.spec.js).
 // AC-INT-01…05: H1 | lead row 7fr/5fr above the whole 2:1 scene, 960px cap aligned with the H1 at >=1009px,
 // V2-P spacing per range, mobile full-bleed at <=560px, srcset/sizes, Approved H1, no overflow, RU/KK/EN.
 import { expect, test } from '@playwright/test';
@@ -6,7 +7,7 @@ import { APPROVED } from './approved-copy.js';
 import { LOCALES, note, overflow, setLocale } from './helpers.js';
 
 const WIDTHS = [320, 390, 560, 561, 800, 801, 1008, 1009, 1024, 1025, 1440];
-const PAGES = { '/community': 'hero-community', '/about': 'hero-about' };
+const PAGES = { '/about': 'hero-about' };
 const PANORAMA_SIZES = '(max-width: 560px) 100vw, (max-width: 1008px) calc(100vw - 48px), 960px';
 const desktopOnly = (testInfo) => test.skip(testInfo.project.name !== 'desktop-1440', 'viewport matrix runs once, in desktop project');
 // Viewport heights of the Hero v2 evidence: 900 at >=1024, 1024 at 561–1023, 844 at <=560.

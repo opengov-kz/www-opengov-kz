@@ -1,0 +1,103 @@
+/* /community (#56). Local layout only: the shared Hero and page.module.css stay unchanged. */
+
+/* «Зачем объединяться» (AC-03). Wide screen: text left, image right. The text block alone sets the row height;
+   the image is taken out of the flow and stretched to exactly that height, its width follows from the native
+   3:2 ratio of the file, so the top and bottom of the image coincide with the top and bottom of the two
+   paragraphs without crop or distortion on every locale. */
+.why_text p {
+    margin: 0;
+    max-width: 78ch;
+    font-size: 19px;
+    line-height: 1.6;
+    color: #38526c;
+}
+
+.why_text p + p {
+    margin-top: 1em;
+}
+
+.why_img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+}
+
+@media (min-width: 1025px) {
+    .why {
+        display: grid;
+        grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+        gap: 40px;
+    }
+
+    .why_media {
+        position: relative;
+        min-width: 0;
+    }
+
+    .why_img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: auto;
+        height: 100%;
+        max-width: none;
+    }
+}
+
+/* Phone and narrow screens: text first, then the whole 3:2 image. */
+@media (max-width: 1024px) {
+    .why_media {
+        margin-top: 24px;
+    }
+}
+
+/* «Кого мы приглашаем» (AC-02): the experts card spans the full width with text left and image right,
+   citizens and associations sit side by side below; one column on the phone, text before the image. */
+.audiences {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.audience {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.audience_text p {
+    margin: 0;
+}
+
+.audience_img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin-top: auto;
+}
+
+.wide {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 801px) {
+    .wide {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 30px;
+        align-items: center;
+    }
+
+    .wide .audience_img {
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    .audiences {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

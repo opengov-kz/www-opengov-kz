@@ -2,38 +2,37 @@
     "seoTitle": "Community and Participation — OpenGov.kz",
     "seoDescription": "Suggest a topic and explore ways to collaborate on open data, legislation and open government in Kazakhstan. The community is being formed.",
     "hero": {
-        "title": "Let's discuss how to make government more open",
-        "p1": "We want to bring together citizens and experts who care about understanding government decisions and taking part in discussions about them.",
-        "p2": "If you have a question, experience or an idea about developing open government in Kazakhstan, suggest a topic for collaborative work."
+        "title": "Your expertise can help make government more open",
+        "p1": "OpenGov.kz invites professionals from different fields to get involved. We want it to be easier for people in Kazakhstan to find government information, understand what decisions are based on, and take part in discussing them.",
+        "p2": "If you know your field from the inside, suggest an issue we could look into together. You can start with a single task: comment on a document, check a finding, or explain how a decision works in practice."
     },
     "why": {
-        "title": "Why work together",
-        "p1": "Understanding a government budget may require an economist's expertise. Assessing a draft legal act may call for a lawyer and the people it would affect. Building a service using open data may require a researcher and a developer.",
-        "p2": "Sharing knowledge helps frame questions more precisely, verify conclusions and prepare well-founded proposals."
+        "title": "Why work together?",
+        "p1": "Suppose a city publishes a cost estimate for road repairs. An economist can help explain what the money was allocated for. An engineer can explain what work is planned. Residents can describe what they see on the ground.",
+        "p2": "Together, they can compare the estimate with the work being done and suggest what information the city could publish to make it easier to track progress."
     },
     "audiences": {
-        "title": "Who might be interested",
-        "items": [
-            "<strong>Citizens and civil society organizations</strong> — raise an issue affecting people.",
-            "<strong>Journalists and researchers</strong> — discuss sources, data and analytical methods.",
-            "<strong>Lawyers and public administration specialists</strong> — assess legal provisions and propose changes.",
-            "<strong>Analysts and developers</strong> — explore data and opportunities to build services.",
-            "<strong>Writers and educators</strong> — explain complex topics in accessible language."
-        ]
+        "title": "Who we invite",
+        "experts": {
+            "title": "Professionals from different fields",
+            "text": "If you work in education, healthcare, construction, finance, law, journalism, IT, or another field, tell us which decisions in your field could use a clearer public explanation, what data is missing, and what could be improved."
+        },
+        "citizens": {
+            "title": "Citizens with a specific question or concern",
+            "text": "If you couldn’t find a document you needed, want to understand why a decision was made, or found it difficult to take part in discussing it, tell us what happened. Your experience can help us choose a topic to look into together."
+        },
+        "associations": {
+            "title": "Civil society organisations and community groups",
+            "text": "Suggest a joint research project, publication, or discussion. Tell us what you’re already working on and where some help would make a difference."
+        }
     },
     "areas": {
-        "title": "Possible areas of collaboration",
+        "title": "What we can work on together",
         "items": [
-            { "title": "Open data and government portals", "text": "Study data availability, assess portal usability and suggest improvements." },
-            { "title": "Legislation and civic participation", "text": "Discuss regulatory decisions and prepare proposals for greater transparency and accountability." },
-            { "title": "Public-interest services", "text": "Identify problems that could be addressed with open data and software." },
-            { "title": "Materials and events", "text": "Prepare explanatory publications, discussions, educational meetups and hackathons." }
-        ],
-        "note": "These are potential directions for future work. The community is still being formed."
-    },
-    "start": {
-        "title": "Where to start",
-        "p1": "Tell us which topic interests you, what question you suggest exploring and how you could contribute. Include links to data, documents or examples if you have them.",
-        "p2": "You do not need a ready-made solution to suggest a topic."
+            { "title": "Open data, budgets, and government portals", "text": "Look into spending in your field, check whether the published data is sufficient, or suggest ways to make documents easier to find and compare." },
+            { "title": "Laws and how they’re drafted", "text": "Look at how an existing law works in practice. Suggest what should change and work together on draft amendments or comments on a bill for public consultation." },
+            { "title": "Tools built with open data", "text": "Suggest a problem a map, search tool, or visual report could solve. Help check the data or build a prototype." },
+            { "title": "Publications and meetings", "text": "Offer an expert perspective, help put together an explainer, or discuss an issue in your field with residents and colleagues." }
+        ]
     }
 }
