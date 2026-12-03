@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import Link from "../../ui/link";
 import Header from "../../header/header";
 import Footer from "../../footer/footer";
-import Hero from "../../ui/hero";
 import Illustration from "../../ui/illustration";
 import ExternalLink from "../../ui/externalLink";
 import usePageMeta from "../../usePageMeta";
@@ -13,6 +12,10 @@ import p from "./implementationPage.module.css";
 // Notion page «В Казахстане — мастер-текст RU, KK, EN и компоновка» (edition 01.12.2026). Sections in order: intro,
 // laws, portals and services, obstacles, invitation to the community, then the shared footer. The legal block has no
 // link to a list of legal acts in #54 (a separate task). Five cards link straight to the government resources.
+// First block (#60, PO 03.12.2026): modelled on the first block of /community, so it has its own markup instead of the
+// shared Hero (which keeps text left, image right for the other routes). Wide screens: the whole hero-tools illustration
+// left, H1 and description right in their own column, left-aligned; phone: H1, description, then the illustration (the
+// DOM order, so reading order never depends on the visual swap). Height follows the content.
 const PORTALS = [
     "https://data.egov.kz/",
     "https://budget.egov.kz/",
@@ -30,9 +33,15 @@ function ImplementationPage() {
         <>
             <Header />
             <main className={s.page}>
-                <Hero title={t("hero.title")} image="hero-tools">
-                    <p className={s.lead}>{t("hero.intro")}</p>
-                </Hero>
+                <div className={p.hero}>
+                    <div className={`${s.wrap} ${p.hero_grid}`}>
+                        <div className={p.hero_text}>
+                            <h1>{t("hero.title")}</h1>
+                            <p className={s.lead}>{t("hero.intro")}</p>
+                        </div>
+                        <Illustration name="hero-tools" priority />
+                    </div>
+                </div>
 
                 <section>
                     <div className={s.wrap}>
