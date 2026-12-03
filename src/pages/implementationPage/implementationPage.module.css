@@ -37,56 +37,203 @@
     max-width: 100%;
 }
 
-/* First block (#60, PO 03.12.2026), modelled on the first block of /community (#58): the same section background and
-   the same vertical padding steps (32 px, 40 px on wide screens), height set by the content. Wide screens: two equal
-   columns inside the 1160 px wrap — the whole hero-tools illustration (natural 1200 × 613 ratio, no crop) on the left,
-   H1 and description on the right, left-aligned. The equal columns match the `sizes` of the shared Illustration, which
-   is reused unchanged. Up to 800 px: one column in DOM order — H1, description, then the illustration. */
+/* First block (#62, Start Gate PO 03.12.2026): a full-screen Hero like the first block of /community (#58). Full width,
+   at least one viewport minus the site header high, grows with the text. Two approved frames of the hero-tools story,
+   chosen by <picture> with the same media query as below (WIDE in implementationPage.jsx).
+
+   Default — phones and portrait screens narrower than 3:4: the portrait frame (941 × 1672) keeps its proportions at the full
+   block width and sits on the bottom edge, so the faces, the laptop screen and the table always stay whole; the panel
+   takes the free upper part, and .hero_scene reserves the scene band under it (from y 900 of 1672, 40 px above the first
+   head at 940, to the bottom, = 772/941 of the width) after a 12 px gap. Above the frame the block continues in the frame's own wall colour (#f5e4dd,
+   its top row), so the background covers the whole block without cropping or stretching the scene. */
 .hero {
-    background-color: #e6e0ea;
-    padding: 32px 0;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    --header-h: 79px; /* fallback until useHeaderHeight measures the header */
+    min-height: calc(100vh - var(--header-h));
+    min-height: calc(100svh - var(--header-h));
+    overflow: hidden;
+    background-color: #f5e4dd;
 }
 
-.hero_grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+.hero_bg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
-.hero_text {
-    min-width: 0;
-    text-align: left;
+.hero_wrap {
+    width: 100%;
+    padding-top: 16px;
 }
 
-.hero_text h1 {
+.hero_scene {
+    flex: 1 0 auto;
+    width: 100%;
+    margin-top: 12px;
+    aspect-ratio: 941 / 772;
+}
+
+.hero_panel {
+    max-width: 720px;
+    padding: 22px 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .88);
+    box-shadow: 0 10px 30px rgba(16, 42, 67, .12);
+}
+
+.hero_panel h1 {
     font-size: clamp(26px, 6.4vw, 40px);
     margin-bottom: 16px;
 }
 
-@media (min-width: 801px) {
-    .hero_grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 30px;
-        align-items: center;
-    }
+.hero_panel p {
+    font-size: 16px;
+    line-height: 1.55;
+    color: #2b4560;
+}
 
-    .hero_grid > picture {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .hero_text {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    .hero_text h1 {
-        font-size: clamp(28px, 2.4vw, 40px);
+/* Header height fallbacks for the prerendered HTML (same header as /community, measured 03.12.2026). */
+@media (max-width: 800px) {
+    .hero {
+        --header-h: 106px;
     }
 }
 
-@media (min-width: 1200px) {
+/* Phones: a more compact panel, so header + panel + scene fit one screen at 390 px. */
+@media (max-width: 560px) {
     .hero {
+        --header-h: 127px;
+    }
+
+    .hero_wrap {
+        padding-top: 12px;
+    }
+
+    .hero_panel {
+        padding: 18px;
+    }
+
+    .hero_panel h1 {
+        margin-bottom: 12px;
+    }
+
+    .hero_panel p {
+        font-size: 15px;
+        line-height: 1.5;
+    }
+}
+
+@media (max-width: 359px) {
+    .hero {
+        --header-h: 165px;
+    }
+}
+
+@media (min-width: 561px) {
+    .hero_wrap {
+        padding-top: 32px;
+    }
+
+    .hero_panel {
+        padding: 30px 32px;
+        border-radius: 20px;
+    }
+}
+
+/* Tablet (re-check by PO 03.12.2026): landscape, square and portrait screens down to 3:4 that are not wide (TABLET in implementationPage.jsx; the wide
+   layout below overrides it). The portrait frame at the full width would need 0.82·W for the scene alone (840 px at
+   1024 × 768), so these screens show the wide frame under the panel instead, keeping the panel-on-top order.
+   - The frame keeps its proportions, width F = 1774·s. s follows the free height under the panel: (H − 330 px) / 540,
+     where H is one viewport minus the header and 330 px covers the top padding, the panel and the gap; s is at least
+     W / 1774 (no side gaps) and at most (W − 32 px) / 965 (the key area, 965 frame px wide, fits the width).
+   - Bottom edge: the frame reaches 207 frame px below the block (y 680 of 887 sits on the bottom edge), so the key band
+     y 160–650 ends 30·s above it; .hero_scene reserves y 140–680 = 540·s under the panel.
+   - Horizontally the key area is centred when the frame is wide enough, otherwise the frame is anchored right.
+   - The window and sky at the top of the frame (y 0–120, above the faces) fade into the wall colour of the block. */
+@media (min-aspect-ratio: 3/4) {
+    .hero {
+        --hero-h: calc(100svh - var(--header-h));
+        --fw: clamp(100vw, (var(--hero-h) - 330px) * 3.2852, (100vw - 32px) * 1.8383);
+    }
+
+    .hero_bg {
+        width: var(--fw);
+        max-width: none;
+        left: max(100% - var(--fw), min(0px, 50% - 0.66657 * var(--fw)));
+        bottom: calc(-0.11669 * var(--fw));
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 13.5%);
+        mask-image: linear-gradient(to bottom, transparent, #000 13.5%);
+    }
+
+    .hero_scene {
+        aspect-ratio: auto;
+        height: calc(0.3044 * var(--fw));
+    }
+
+    .hero_panel h1 {
+        font-size: clamp(26px, 3.5vw, 36px);
+    }
+}
+
+/* Wide landscape screens: the wide frame (1774 × 887, 2:1) covers the block (object-fit: cover). H = block height
+   = max(one viewport minus the header, 30vw); s = max(W / 1774, H / 887).
+   - Key area: faces and the laptop screen span x 700–1665 and y 160–650 of the frame (with a margin x 700–1665,
+     y 140–670).
+   - Narrower than 2:1 (s = H / 887): the frame is cropped at the sides. It is anchored right, then pushed past the right
+     edge by up to 0.1015·H (90 of the 109 free frame px right of the last face) but never more than the side crop
+     2H − W, so the wall gains width on the left without a gap. The first face then starts at
+     W − 1.211·H + min(0.1015·H, 2H − W).
+   - 2:1 and wider (s = W / 1774): the whole width is shown, the first face starts at 39.46 % of W, and the frame is cut at
+     the top and bottom: the block is at least 30vw high (the key band, 530/887 of the frame height = 0.299·W) and the
+     vertical position 39 % = 140 / (887 − 530) puts exactly that band in the block.
+   The panel starts at 3.5vw and ends at least 32 px before the first face (the margin also absorbs a classic
+   scrollbar, which vw counts). Below 1200 px or 16:10 the panel would get too narrow: tablet layout above. */
+@media (min-width: 1200px) and (min-aspect-ratio: 8/5) {
+    .hero {
+        --hero-h: max(100svh - var(--header-h), 30vw);
+        --push: clamp(0px, 2 * var(--hero-h) - 100vw, 0.1015 * var(--hero-h));
+        flex-direction: row;
+        align-items: center;
+        min-height: max(calc(100vh - var(--header-h)), 30vw);
+        min-height: max(calc(100svh - var(--header-h)), 30vw);
+    }
+
+    .hero_bg {
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        -webkit-mask-image: none;
+        mask-image: none;
+        height: 100%;
+        object-fit: cover;
+        object-position: right calc(-1 * var(--push)) top 39%;
+    }
+
+    .hero_wrap {
+        max-width: none;
+        margin: 0;
         padding: 40px 0;
+    }
+
+    .hero_scene {
+        display: none;
+    }
+
+    .hero_panel {
+        width: min(520px, 35.96vw - 32px, 96.5vw - 1.211 * var(--hero-h) + var(--push) - 32px);
+        max-width: none;
+        margin-left: 3.5vw;
+    }
+
+    .hero_panel h1 {
+        font-size: clamp(28px, 2.4vw, 40px);
     }
 }
