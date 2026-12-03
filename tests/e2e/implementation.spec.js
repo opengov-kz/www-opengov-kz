@@ -262,8 +262,12 @@ const HERO62 = {
   'implementation-hero-mobile-640w.webp': 'd0c6f47cebcc26982a0194d7569d0c1171d97c814d82b8b77f4020f0fcdc43b8',
 };
 const KEY = { left: 700 / 1774, right: 1665 / 1774, top: 160 / 887, bottom: 650 / 887, head: 940 / 1672, screen: 1400 / 1672 };
-// [width, height, one screen exactly?] — the three AC sizes, 320 px for overflow, and control sizes of the wide formula.
-const HERO62_SIZES = [[1440, 900, true], [390, 844, true], [1920, 400, false], [320, 568, false], [1200, 750, true], [1280, 720, true], [2560, 600, false]];
+// [width, height, one screen exactly?] — the three AC sizes, 320 px for overflow, control sizes of the wide formula,
+// the tablet 1024 × 768 and both sides of the layout boundaries: wide ↔ tablet at 1200 px (1199 × 750 / 1200 × 750) and
+// 16:10 (1200 × 750 / 1200 × 751), tablet ↔ portrait at 3:4 (768 × 1024 / 767 × 1024; the portrait side grows with the
+// longer KK/EN text, as allowed by AC-01).
+const HERO62_SIZES = [[1440, 900, true], [390, 844, true], [1920, 400, false], [320, 568, false], [1200, 750, true], [1280, 720, true], [2560, 600, false],
+  [1024, 768, true], [1199, 750, true], [1200, 751, true], [768, 1024, true], [767, 1024, false]];
 
 test.describe('#62 full-screen first block of /implementation', () => {
   for (const locale of LOCALES) {
@@ -294,7 +298,9 @@ test.describe('#62 full-screen first block of /implementation', () => {
             clipped: [...panel.querySelectorAll('h1, p')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
             scrollW: document.documentElement.scrollWidth, client: document.documentElement.clientWidth,
             // Same query as WIDE in implementationPage.jsx and the wide layout in implementationPage.module.css.
-            wide: matchMedia('(min-width: 1200px) and (min-aspect-ratio: 8/5)').matches };
+            wide: matchMedia('(min-width: 1200px) and (min-aspect-ratio: 8/5)').matches,
+            // Same query as TABLET (implementationPage.jsx / .module.css); applies only where the wide layout does not.
+            tablet: matchMedia('(min-aspect-ratio: 3/4)').matches };
         });
         const label = `${url} ${width}×${height}`;
         // AC-01: full width, right under the header, at least the rest of the first screen; grows when needed.
@@ -318,7 +324,8 @@ test.describe('#62 full-screen first block of /implementation', () => {
         expect.soft(m.alt, `${label}: decorative`).toBe('');
         expect.soft(Object.keys(HERO62), `${label}: approved derivative`).toContain(m.file);
 
-        const record = { url, width, height, wide: m.wide, file: m.file, hero: [Math.round(m.hero.top), Math.round(m.hero.bottom)],
+        const layout = m.wide ? 'wide' : m.tablet ? 'tablet' : 'portrait';
+        const record = { url, width, height, layout, file: m.file, hero: [Math.round(m.hero.top), Math.round(m.hero.bottom)],
           panel: [Math.round(m.panel.left), Math.round(m.panel.top), Math.round(m.panel.right), Math.round(m.panel.bottom)] };
         // AC-02: frame per format; faces and the laptop screen stay visible and clear of the panel.
         if (m.wide) {
@@ -335,6 +342,20 @@ test.describe('#62 full-screen first block of /implementation', () => {
           expect.soft(k.bottom, `${label}: laptop screen inside the Hero (bottom)`).toBeLessThanOrEqual(m.hero.bottom);
           expect.soft(k.left - m.panel.right, `${label}: panel left of the scene, ≥ 24 px before the first face`).toBeGreaterThanOrEqual(24);
           Object.assign(record, { keyL: Math.round(k.left), keyR: Math.round(k.right), keyT: Math.round(k.top), keyB: Math.round(k.bottom), gap: Math.round(k.left - m.panel.right) });
+        } else if (m.tablet) {
+          // Tablet: the wide frame at its own proportions under the panel, covering the full width, bottom part cropped.
+          expect.soft(m.file, `${label}: wide frame`).toMatch(/^implementation-hero-desktop(-1200w)?\.webp$/);
+          expect.soft(Math.abs(m.img.width / m.img.height - m.nw / m.nh), `${label}: proportions kept`).toBeLessThanOrEqual(0.01);
+          expect.soft(m.img.left, `${label}: frame covers the left edge`).toBeLessThanOrEqual(m.hero.x + 0.5);
+          expect.soft(m.img.right, `${label}: frame covers the right edge`).toBeGreaterThanOrEqual(m.hero.right - 0.5);
+          const k = { left: m.img.x + KEY.left * m.img.width, right: m.img.x + KEY.right * m.img.width,
+            top: m.img.y + KEY.top * m.img.height, bottom: m.img.y + KEY.bottom * m.img.height };
+          expect.soft(k.left, `${label}: first face inside the viewport`).toBeGreaterThanOrEqual(0);
+          expect.soft(k.right, `${label}: last face inside the viewport`).toBeLessThanOrEqual(m.client);
+          expect.soft(k.bottom, `${label}: laptop screen inside the Hero`).toBeLessThanOrEqual(m.hero.bottom);
+          expect.soft(k.top - m.panel.bottom, `${label}: panel above the faces (≥ 16 px)`).toBeGreaterThanOrEqual(16);
+          if (oneScreen) expect.soft(k.bottom, `${label}: faces and laptop screen in the first screen`).toBeLessThanOrEqual(height);
+          Object.assign(record, { keyL: Math.round(k.left), keyR: Math.round(k.right), keyT: Math.round(k.top), keyB: Math.round(k.bottom), gap: Math.round(k.top - m.panel.bottom) });
         } else {
           expect.soft(m.file, `${label}: portrait frame`).toMatch(/^implementation-hero-mobile(-640w)?\.webp$/);
           expect.soft(Math.abs(m.img.width - m.hero.width), `${label}: portrait frame at the full width, no side crop`).toBeLessThanOrEqual(0.5);

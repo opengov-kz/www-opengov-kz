@@ -17,13 +17,16 @@ import p from "./implementationPage.module.css";
 // markup instead of the shared Hero. Header + Hero fill the first screen; the Hero grows with low windows or long text.
 // Background: the two approved frames of the hero-tools story (wide 1774 × 887, free wall on the left; portrait
 // 941 × 1672, free wall at the top), chosen by <picture> with the same media query as the wide layout in the CSS
-// (WIDE below). The existing H1 and description stay HTML text on a translucent white panel — left on wide screens,
-// at the top on phones; faces and the laptop screen stay visible. The background is decorative (alt=""), loaded eagerly.
+// (WIDE and TABLET below). The existing H1 and description stay HTML text on a translucent white panel — left on wide
+// screens, at the top on tablets and phones; faces and the laptop screen stay visible. The background is decorative (alt=""), loaded eagerly.
 // The header height depends on width and language (menu wrapping): the CSS holds per-breakpoint fallbacks for the
 // prerendered HTML and useHeaderHeight sets the measured value and follows it with a ResizeObserver.
 const HERO = "/illustrations/implementation-hero";
-// Keep in sync with the wide-layout media query in implementationPage.module.css.
+// Keep in sync with the wide and tablet media queries in implementationPage.module.css. <picture> takes the first
+// matching source, so TABLET applies only where WIDE does not: landscape, square and portrait screens down to 3:4
+// (tablets, low laptop windows) show the wide frame under the panel, narrower portrait screens the portrait frame.
 const WIDE = "(min-width: 1200px) and (min-aspect-ratio: 8/5)";
+const TABLET = "(min-aspect-ratio: 3/4)";
 const PORTALS = [
     "https://data.egov.kz/",
     "https://budget.egov.kz/",
@@ -63,6 +66,13 @@ function ImplementationPage() {
                             media={WIDE}
                             srcSet={`${HERO}-desktop-1200w.webp 1200w, ${HERO}-desktop.webp 1774w`}
                             sizes="100vw"
+                            width={1774}
+                            height={887}
+                        />
+                        <source
+                            media={TABLET}
+                            srcSet={`${HERO}-desktop-1200w.webp 1200w, ${HERO}-desktop.webp 1774w`}
+                            sizes="150vw"
                             width={1774}
                             height={887}
                         />
