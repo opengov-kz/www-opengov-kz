@@ -215,18 +215,23 @@
    narrower screen trims the free left wall first). The scene (first chair at x 712, first participant at x 748 of
    1672) then starts at W − 960·s, s = max(W / 1672, H / 941), H = one viewport minus the header: at 42.6 % of W on screens wider than
    16:9 and at 100vw − 1.02·H on narrower ones. The panel ends at least 32 px before it (the margin also absorbs a
-   classic scrollbar, which vw counts). Below 1200 px or 16:10 the panel would get too narrow: portrait layout. */
+   classic scrollbar, which vw counts). Below 1200 px or 16:10 the panel would get too narrow: portrait layout.
+   Low wide windows (e.g. 1920 × 400): cover then trims the frame at the top and bottom. The key band — heads, hands,
+   the map and its notes, y 270–720 of 941 with a margin — is 450/941 of the frame height = 0.269 × W, so the block is
+   at least 27vw high, and the vertical position 55 % = 270 / (941 − 450) puts exactly that band in the block. */
 @media (min-width: 1200px) and (min-aspect-ratio: 8/5) {
     .hero {
         flex-direction: row;
         align-items: center;
+        min-height: max(calc(100vh - var(--header-h)), 27vw);
+        min-height: max(calc(100svh - var(--header-h)), 27vw);
     }
 
     .hero_bg {
         top: 0;
         height: 100%;
         object-fit: cover;
-        object-position: 100% 50%;
+        object-position: 100% 55%;
     }
 
     .hero_wrap {

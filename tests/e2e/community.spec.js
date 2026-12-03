@@ -279,6 +279,39 @@ for (const locale of LOCALES) {
   });
 }
 
+// #58: low wide windows. The Hero grows (AC-01) so the key band of the wide frame — heads, hands, the map and its
+// notes, y 300–690 of 941 — stays whole inside the block; the panel stays clear of the scene.
+test.describe('#58 Hero in low wide windows', () => {
+  for (const [w, h] of [[1920, 400], [2560, 600]]) {
+    for (const locale of LOCALES) {
+      const url = localizedUrl('/community', locale);
+      test(`${url} at ${w} × ${h}: faces, hands and map whole inside the Hero`, async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop-1440', 'viewport set by the test, one project is enough');
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto(url, { waitUntil: 'load' });
+        await expect.poll(() => heroBlock(page).locator('img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+        const m = await heroBlock(page).evaluate((hero) => {
+          const box = (e) => e.getBoundingClientRect().toJSON();
+          const img = hero.querySelector('img');
+          return { hero: box(hero), img: box(img), panel: box(hero.querySelector('h1').parentElement),
+            nw: img.naturalWidth, nh: img.naturalHeight, pos: getComputedStyle(img).objectPosition };
+        });
+        expect(m.nw > m.nh, 'wide frame').toBe(true);
+        const sc = Math.max(m.img.width / m.nw, m.img.height / m.nh);
+        const [px, py] = m.pos.split(' ').map((v) => parseFloat(v) / 100);
+        const left = m.img.x + (m.img.width - m.nw * sc) * px;
+        const top = m.img.y + (m.img.height - m.nh * sc) * py;
+        const band = { top: top + (300 / 941) * m.nh * sc, bottom: top + (690 / 941) * m.nh * sc };
+        expect(band.top - m.hero.y, 'heads below the top edge of the Hero').toBeGreaterThanOrEqual(16);
+        expect(m.hero.bottom - band.bottom, 'map and notes above the bottom edge of the Hero').toBeGreaterThanOrEqual(16);
+        expect(left + (712 / 1672) * m.nw * sc - m.panel.right, 'panel clear of the scene').toBeGreaterThanOrEqual(24);
+        note('ac-01-low-wide', JSON.stringify({ url, size: `${w}x${h}`, hero: [+m.hero.y.toFixed(1), +m.hero.bottom.toFixed(1)],
+          band: [+band.top.toFixed(1), +band.bottom.toFixed(1)] }));
+      });
+    }
+  }
+});
+
 test.describe('#56 language switch and served files', () => {
   test('AC-04 SPA language switch keeps the page and updates H1, title and lang', async ({ page }) => {
     await page.goto('/community', { waitUntil: 'load' });
