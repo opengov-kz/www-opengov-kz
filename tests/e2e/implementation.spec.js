@@ -247,3 +247,86 @@ test.describe('#54 routing', () => {
     });
   }
 });
+
+// Issue #60 (Fast Track, PO 03.12.2026): the first block follows the first block of /community — section background
+// and padding steps of /community, height set by the content. Wide: the whole hero-tools illustration left, H1 and
+// description right in their own column, left-aligned. Phone: H1, description, illustration. Checked at 1440 × 900,
+// 390 × 844 and 1920 × 400 in RU/KK/EN; each run attaches a screenshot of the first block (evidence). Own contexts,
+// so the matrix runs once, in the desktop project.
+const FIRST_BLOCK_SIZES = [[1440, 900], [390, 844], [1920, 400]];
+const HERO_BG = 'rgb(230, 224, 234)'; // #e6e0ea, the first block of /community
+
+test.describe('#60 first block of /implementation', () => {
+  for (const locale of LOCALES) {
+    const url = urlOf(langOf(locale.key), '/implementation');
+    for (const [width, height] of FIRST_BLOCK_SIZES) {
+      test(`AC-01/02/03 ${url} at ${width} × ${height}: composition, order, whole illustration, no overflow`, async ({ browser, baseURL }, info) => {
+        test.skip(info.project.name !== 'desktop-1440', 'own viewports, desktop project only');
+        const context = await browser.newContext({ baseURL, viewport: { width, height } });
+        const page = await context.newPage();
+        await page.goto(url, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        const hero = page.locator('main > div').first();
+        await expect(hero.locator('h1')).toHaveText(approved(locale.key).h1);
+        await expect(hero.locator('img')).toHaveCount(1);
+        await expect(hero.locator('img')).toHaveJSProperty('complete', true);
+
+        const m = await hero.evaluate((el) => {
+          const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height }; };
+          const img = el.querySelector('img');
+          const h1 = el.querySelector('h1');
+          const p = el.querySelector('p');
+          const cs = getComputedStyle(el);
+          return {
+            hero: box(el), h1: box(h1), p: box(p), img: box(img), header: box(document.querySelector('header')),
+            src: img.currentSrc.replace(location.origin, ''), nw: img.naturalWidth, nh: img.naturalHeight,
+            fit: getComputedStyle(img).objectFit, bg: cs.backgroundColor, padTop: cs.paddingTop, padBottom: cs.paddingBottom,
+            align: [getComputedStyle(h1).textAlign, getComputedStyle(p).textAlign],
+            textCol: box(h1.parentElement), pInText: h1.parentElement.contains(p),
+            clipped: [...el.querySelectorAll('h1, p')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+            scrollW: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth,
+          };
+        });
+        const label = `${url} ${width}×${height}`;
+        note('impl60', JSON.stringify({ url, width, height, hero: [Math.round(m.hero.top), Math.round(m.hero.bottom)],
+          img: [Math.round(m.img.x), Math.round(m.img.top), Math.round(m.img.w), Math.round(m.img.h)],
+          h1: [Math.round(m.h1.x), Math.round(m.h1.top)], file: m.src.split('/').pop() }));
+
+        // AC-03: the existing hero-tools illustration, whole: natural ratio, no object-fit crop, inside the block.
+        expect.soft(m.src).toMatch(/^\/illustrations\/hero-tools-desktop-(768|1200|1600)w\.webp$/);
+        expect.soft(m.fit, `${label}: no crop`).toBe('fill');
+        expect.soft(Math.abs(m.img.w / m.img.h - m.nw / m.nh), `${label}: natural ratio`).toBeLessThan(0.01);
+        for (const [name, b] of [['image', m.img], ['H1', m.h1], ['description', m.p]]) {
+          expect.soft(b.top, `${label}: ${name} inside the block (top)`).toBeGreaterThanOrEqual(m.hero.top);
+          expect.soft(b.bottom, `${label}: ${name} inside the block (bottom)`).toBeLessThanOrEqual(m.hero.bottom);
+          expect.soft(b.x, `${label}: ${name} inside the viewport (left)`).toBeGreaterThanOrEqual(0);
+          expect.soft(b.right, `${label}: ${name} inside the viewport (right)`).toBeLessThanOrEqual(m.vw);
+        }
+        // Background and padding of the first block of /community; height follows the content.
+        expect.soft(m.bg, `${label}: section background of /community`).toBe(HERO_BG);
+        expect.soft([m.padTop, m.padBottom], `${label}: padding`).toEqual(width >= 1200 ? ['40px', '40px'] : ['32px', '32px']);
+        expect.soft(Math.abs(m.hero.top - m.header.bottom), `${label}: block right under the header`).toBeLessThan(1);
+        // AC-01/02: text in its own column, left-aligned; wide: image left; phone: H1, description, image.
+        expect.soft(m.pInText, `${label}: H1 and description share their own column`).toBe(true);
+        expect.soft(m.align, `${label}: left-aligned`).toEqual(['left', 'left']);
+        expect.soft(Math.abs(m.p.x - m.h1.x), `${label}: description starts at the H1 left edge`).toBeLessThan(1);
+        if (width > 800) {
+          expect.soft(m.img.right, `${label}: illustration left of the text column`).toBeLessThanOrEqual(m.textCol.x - 24);
+          expect.soft(m.h1.top, `${label}: H1 above the description`).toBeLessThan(m.p.top);
+        } else {
+          expect.soft(m.h1.bottom, `${label}: H1 first`).toBeLessThanOrEqual(m.p.top);
+          expect.soft(m.p.bottom, `${label}: description before the illustration`).toBeLessThanOrEqual(m.img.top);
+        }
+        // AC-02: no clipping and no horizontal overflow; low wide window: the whole illustration is in the first screen.
+        expect.soft(m.clipped, `${label}: no clipped text`).toBe(0);
+        expect.soft(m.scrollW, `${label}: no horizontal scroll`).toBeLessThanOrEqual(m.vw);
+        if (height <= 400) expect.soft(m.img.bottom, `${label}: illustration whole in the first screen`).toBeLessThanOrEqual(height + 2);
+
+        const file = info.outputPath(`first-block-${locale.htmlLang}-${width}x${height}.png`);
+        await page.screenshot({ path: file, fullPage: true, clip: { x: 0, y: m.hero.top, width, height: m.hero.h }, animations: 'disabled' });
+        await info.attach(`first-block-${locale.htmlLang}-${width}x${height}`, { path: file, contentType: 'image/png' });
+        await context.close();
+      });
+    }
+  }
+});

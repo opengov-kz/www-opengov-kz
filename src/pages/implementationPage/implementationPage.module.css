@@ -36,3 +36,57 @@
     position: relative; /* containing block of the visually hidden "(external site)" */
     max-width: 100%;
 }
+
+/* First block (#60, PO 03.12.2026), modelled on the first block of /community (#58): the same section background and
+   the same vertical padding steps (32 px, 40 px on wide screens), height set by the content. Wide screens: two equal
+   columns inside the 1160 px wrap — the whole hero-tools illustration (natural 1200 × 613 ratio, no crop) on the left,
+   H1 and description on the right, left-aligned. The equal columns match the `sizes` of the shared Illustration, which
+   is reused unchanged. Up to 800 px: one column in DOM order — H1, description, then the illustration. */
+.hero {
+    background-color: #e6e0ea;
+    padding: 32px 0;
+}
+
+.hero_grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+}
+
+.hero_text {
+    min-width: 0;
+    text-align: left;
+}
+
+.hero_text h1 {
+    font-size: clamp(26px, 6.4vw, 40px);
+    margin-bottom: 16px;
+}
+
+@media (min-width: 801px) {
+    .hero_grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 30px;
+        align-items: center;
+    }
+
+    .hero_grid > picture {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .hero_text {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .hero_text h1 {
+        font-size: clamp(28px, 2.4vw, 40px);
+    }
+}
+
+@media (min-width: 1200px) {
+    .hero {
+        padding: 40px 0;
+    }
+}

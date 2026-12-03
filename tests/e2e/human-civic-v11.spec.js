@@ -15,6 +15,8 @@ const ROUTES = [...Object.keys(HERO), '/projects'];
 // #52 (PO clarification 30.11.2026): /open-government has no breadcrumbs any more.
 const CRUMBS = ['/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
 const GLYPHS = /[◈▤▥▣]/;
+// #60 (PO 03.12.2026): /implementation has its own first block — two equal columns, the illustration left of the text.
+const IMAGE_LEFT = ['/implementation'];
 
 async function heroImage(img) {
   await img.scrollIntoViewIfNeeded();
@@ -90,8 +92,13 @@ for (const dpr of [1, 2]) {
               const cols = await hero.locator(':scope > div').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').map(parseFloat));
               if (width > 800) {
                 expect.soft(cols.length, `${label}: grid B two columns`).toBe(2);
-                expect.soft(Math.abs(cols[0] / cols[1] - 1.15 / 0.85), `${label}: grid B ratio`).toBeLessThan(0.01);
-                expect.soft(m.x, `${label}: image in the second column`).toBeGreaterThanOrEqual(h1.x + 1);
+                if (IMAGE_LEFT.includes(route)) {
+                  expect.soft(Math.abs(cols[0] / cols[1] - 1), `${label}: two equal columns (#60)`).toBeLessThan(0.01);
+                  expect.soft(m.right, `${label}: image in the first column, left of the text (#60)`).toBeLessThanOrEqual(h1.x - 1);
+                } else {
+                  expect.soft(Math.abs(cols[0] / cols[1] - 1.15 / 0.85), `${label}: grid B ratio`).toBeLessThan(0.01);
+                  expect.soft(m.x, `${label}: image in the second column`).toBeGreaterThanOrEqual(h1.x + 1);
+                }
               } else {
                 expect.soft(cols.length, `${label}: one column at <=800px`).toBe(1);
                 expect.soft(m.top, `${label}: image after the text`).toBeGreaterThan(h1.y + h1.height);
