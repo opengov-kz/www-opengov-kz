@@ -8,28 +8,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-OpenGov.kz — a static marketing/showcase site (QBS Solutions) for Kazakhstan's open-data / open-government initiative. React 19 + Vite 6, React Router 7, i18next, CSS Modules. No backend; all content is local. Deployed to Vercel automatically on push to `main`. Approved MVP demonstration URL: https://www-opengov-kz.vercel.app/ (DEC-OGK-MVP-URL-01, approved 2026-11-05). Deployment status alone does not constitute functional acceptance.
+OpenGov.kz is an independent non-profit civic initiative for open government in Kazakhstan; it is not an official government resource (PO decision of 03.12.2026, #68). This repository is its static website: React 19 + Vite 6, React Router 7, i18next, CSS Modules. No backend and no API; all content is local. Licence: MIT (`LICENSE`).
+
+**Environments** (DEC-OGK-TEST-02, NR-04 §16):
+
+- **Local** — development and the Playwright Test gate (`npm run preview` mirrors the Vercel routing).
+- **Preview** — Vercel builds every pushed branch automatically (deployment target Preview, alias `www-opengov-kz-git-<branch>-….vercel.app`); it does not touch Staging or Production.
+- **Staging** — https://www-opengov-kz.vercel.app/ (approved MVP demonstration URL, DEC-OGK-MVP-URL-01, 2026-11-05). Vercel deploys `main` automatically with the technical target `production`, but for the project this is Staging; merging to `main` updates it, so the Release Gate applies.
+- **Production** — https://opengov.kz, a separate environment (also the canonical origin in `src/routing.js`). A release there is a separate PO decision (BRULE-TEST-04).
+
+Deployment status alone (`READY`) does not constitute functional acceptance.
 
 ## Commands
 
 ```bash
-npm install
-npm run dev       # Vite dev server, http://localhost:5173
-npm run build     # production build to dist/
-npm run preview   # serve the production build
-npm run lint      # ESLint (flat config, eslint.config.js)
+npm ci                    # install exactly from package-lock.json
+npm run dev               # Vite dev server, http://localhost:5173
+npm run lint              # ESLint (flat config, eslint.config.js)
+npm run check:routes      # vercel.json and src/App.jsx vs src/routing.js (also runs before build)
+npm run build             # client build + SSR prerender of the 27 URLs to dist/
+npm run preview           # serve the build with the Vercel routing and HTTP 404
+npm run test:e2e:smoke    # Playwright smoke (@smoke)
+npm run test:e2e          # full Playwright regression
 ```
 
-Playwright E2E tests live in `tests/e2e/` (`npm run test:e2e`, smoke subset `npm run test:e2e:smoke`).
+Playwright E2E tests live in `tests/e2e/`. Without `PW_BASE_URL` Playwright runs `npm run build` and `npm run preview` on port 4173 itself; with `PW_BASE_URL=https://<host>` it tests that deployment (optional `PW_STORAGE_STATE` for a protected Preview). There is no `npm test` script.
 
 ## Architecture
 
-- **Routing (language URLs, #44 D-3)** — `src/routing.js` is the single source of routes and languages: `PAGES` holds the 9 routes (`/`, `/open-government`, `/tools`, `/tools/open-data`, `/tools/open-budgets`, `/tools/legal-acts`, `/community`, `/about` (design v1.2, #26), `/projects`), `LANGS` the three languages. Every route exists as 3 language URLs — RU without prefix, Kazakh under `/kk`, English under `/en` (e.g. `/kk/tools/open-data`, `/en`) — 27 URLs in all. `src/App.jsx` builds its `<Route>`s from `PRERENDERED` (no literal route paths there) plus the client catch-all `*` → `NotFoundPage`. To add a route: add it to `PAGES` (namespace, SEO key prefix, H1 key) and its element to `PAGE_ELEMENTS` in `src/App.jsx`, then regenerate `vercel.json`. The legacy `/aboutMe`, `/news`, `/newsDetail`, `/projectDetail`, `/members`, `/membersDetail` were removed in #28 (Q-OGK-MVP-RB-04=A) and must return HTTP 404. Each page component renders its own `<Header />` and `<Footer />`; there is no shared layout route.
+- **Routing (language URLs, #44 D-3)** — `src/routing.js` is the single source of routes and languages: `PAGES` holds the 9 routes (`/`, `/open-government`, `/implementation` («In Kazakhstan»), `/tools/open-data`, `/tools/open-budgets`, `/tools/legal-acts`, `/community`, `/about` (design v1.2, #26), `/projects`), `LANGS` the three languages. The catalog moved from `/tools` to `/implementation` in #54: `MOVED` makes `/tools`, `/kk/tools`, `/en/tools` and their former `.html` files 308 to the new language URL (also on SPA navigation), while the portal pages keep their `/tools/*` URLs. Every route exists as 3 language URLs — RU without prefix, Kazakh under `/kk`, English under `/en` (e.g. `/kk/tools/open-data`, `/en`) — 27 URLs in all. `src/App.jsx` builds its `<Route>`s from `PRERENDERED` (no literal route paths there) plus the client catch-all `*` → `NotFoundPage`. To add a route: add it to `PAGES` (namespace, SEO key prefix, H1 key) and its element to `PAGE_ELEMENTS` in `src/App.jsx`, then regenerate `vercel.json`. The legacy `/aboutMe`, `/news`, `/newsDetail`, `/projectDetail`, `/members`, `/membersDetail` were removed in #28 (Q-OGK-MVP-RB-04=A) and must return HTTP 404. Each page component renders its own `<Header />` and `<Footer />`; there is no shared layout route.
 - **Build-time prerender (SSG)** — `npm run build` = client build → SSR bundle `vite build --ssr src/entry-server.jsx` (build time only, `dist-ssr/`, never deployed) → `scripts/prerender.js` writes one static HTML per language URL (`dist/index.html`, `dist/kk/tools/open-data.html`, …) with `<html lang>`, title, description, canonical/hreflang and the rendered page → `check-routes --dist`. On the client `src/main.jsx` hydrates the prerendered HTML (`hydrateRoot`). There is no runtime server and no SPA shell.
 - **Vercel routing** — `vercel.json` is generated from `src/routing.js` (`vercelRouting()`), never edited by hand: `node scripts/check-routes.js --write`. No `cleanUrls`: rewrites map each language URL to its `.html` file; 308 redirects send `*.html` of known pages and `/index`, `/kk/index(.html)`, `/en/index(.html)` to the clean URL; `trailingSlash: false` (308 `/path/` → `/path`). Every other path — unknown or removed routes, `/404`, `/ru`, `/kz`, `/KK`, unknown `.html` — gets the static trilingual `public/404.html` with HTTP 404; `/404.html` itself is 200 noindex (Q-OGK-44-P0-02…06). `npm run check:routes` (run automatically before `npm run build`) fails if `vercel.json` or `src/App.jsx` diverge from `src/routing.js`. `npm run preview` follows the same rules (`vite.config.js`), so local Playwright sees real HTTP 404 too.
 - **SEO head** — `src/routing.js` `headTags()` gives the self-canonical on `https://opengov.kz`, reciprocal `hreflang` ru/kk/en and `x-default` → RU URL for the 24 indexable URLs; the three `/projects` URLs get `noindex` without canonical and hreflang. Prerender and `src/usePageMeta.js` (SPA navigation) use the same function and replace, never duplicate, the tags.
 - **`/projects`** is the Approved «Areas of work» page (#14): text and SEO in the `projectsPage` namespace, no project cards and no detail pages, not in the header or footer menu.
-- **Page structure** — `src/pages/<page>/<page>.jsx`; the v1.2 pages share `src/ui/` (`Hero`, `page.module.css`) and `src/usePageMeta.js`, while other pages keep a sibling `<page>.module.css`. Header, footer, and `scrollTop/` live directly under `src/`.
+- **Page structure** — `src/pages/<page>/<page>.jsx`; the v1.2 pages share `src/ui/` (`hero.jsx`, `illustration.jsx`, `breadcrumbs.jsx`, `link.jsx`, `externalLink.jsx`, `page.module.css`) and `src/usePageMeta.js`, while other pages keep a sibling `<page>.module.css`. Header, footer, and `scrollTop/` live directly under `src/`.
 
 ### Localization
 
@@ -48,6 +60,28 @@ Images live in `public/` and must be referenced from the root (`/pp_Card1.png`),
 ### Mocks
 
 `src/mocks/` contains an MSW setup that is not wired into the app (nothing imports it) and uses the pre-v2 `rest` API, which doesn't exist in the installed msw v2.
+
+## Использование Taste Skill
+
+Основание: [Регламент NR-04 v2.3](https://app.notion.com/p/41d341823d5581a597cad2023822c254), §12, и [решение PO от 03.12.2026](https://app.notion.com/p/42b341823d5581559620dd667c9ca1b3). Раздел не меняет регламенты, полномочия, Quality Gates и правила исполнения задач.
+
+**Навык.** Taste Skill — upstream [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT), идентификатор навыка `design-taste-frontend`.
+
+**Когда применять.** Регулярно, при доступности и применимости навыка:
+
+- проектирование новых страниц;
+- разработка визуальных компонентов и блоков;
+- изменение компоновки страниц;
+- улучшение визуальной иерархии и типографики;
+- визуальный аудит.
+
+**Перед UI-задачей** проверить, что навык доступен Claude Code в этой сессии (есть в списке skills), и прочитать его действующие инструкции (`SKILL.md`). Навык недоступен — отметить это в отчёте и продолжить по AC; установка или обновление навыка — только по отдельному разрешению PO.
+
+**Приоритет.** Рекомендации Taste Skill не заменяют утверждённые требования и AC, решения PO, дизайн-систему Human Civic v1.1, доступность, адаптивность, мультиязычность RU/KK/EN и требования производительности. Навык не разрешает менять стек, зависимости, дизайн-систему, тексты или иллюстрации, подключать внешние шрифты, фотографии, CDN и ассеты навыка, а также запускать его скрипты и hooks без соответствующего решения PO.
+
+**В отчёте** по такой задаче указать: источник и версию (commit SHA) навыка, применимость, использованные рекомендации и существенные отклонения от рекомендаций с причиной.
+
+**Другие UI Skills.** `impeccable` и `shadcn-ui` применяются по NR-04 §12, как и прежде: при доступности и применимости, с проверкой до UI-задачи и отметкой в отчёте. `shadcn-ui` не разрешает автоматически добавлять зависимости, Tailwind, менять CSS Modules или маршрутизацию.
 
 ## Управление знаниями и Quality Gate (OpenGov.kz)
 
