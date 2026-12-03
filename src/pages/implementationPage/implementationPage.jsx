@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "../../ui/link";
 import Header from "../../header/header";
@@ -12,10 +13,17 @@ import p from "./implementationPage.module.css";
 // Notion page «В Казахстане — мастер-текст RU, KK, EN и компоновка» (edition 01.12.2026). Sections in order: intro,
 // laws, portals and services, obstacles, invitation to the community, then the shared footer. The legal block has no
 // link to a list of legal acts in #54 (a separate task). Five cards link straight to the government resources.
-// First block (#60, PO 03.12.2026): modelled on the first block of /community, so it has its own markup instead of the
-// shared Hero (which keeps text left, image right for the other routes). Wide screens: the whole hero-tools illustration
-// left, H1 and description right in their own column, left-aligned; phone: H1, description, then the illustration (the
-// DOM order, so reading order never depends on the visual swap). Height follows the content.
+// First block (#62, Start Gate PO 03.12.2026): a full-screen Hero like the first block of /community (#58), with its own
+// markup instead of the shared Hero. Header + Hero fill the first screen; the Hero grows with low windows or long text.
+// Background: the two approved frames of the hero-tools story (wide 1774 × 887, free wall on the left; portrait
+// 941 × 1672, free wall at the top), chosen by <picture> with the same media query as the wide layout in the CSS
+// (WIDE below). The existing H1 and description stay HTML text on a translucent white panel — left on wide screens,
+// at the top on phones; faces and the laptop screen stay visible. The background is decorative (alt=""), loaded eagerly.
+// The header height depends on width and language (menu wrapping): the CSS holds per-breakpoint fallbacks for the
+// prerendered HTML and useHeaderHeight sets the measured value and follows it with a ResizeObserver.
+const HERO = "/illustrations/implementation-hero";
+// Keep in sync with the wide-layout media query in implementationPage.module.css.
+const WIDE = "(min-width: 1200px) and (min-aspect-ratio: 8/5)";
 const PORTALS = [
     "https://data.egov.kz/",
     "https://budget.egov.kz/",
@@ -24,23 +32,59 @@ const PORTALS = [
     "https://epetition.kz/",
 ];
 
+function useHeaderHeight(ref) {
+    useLayoutEffect(() => {
+        const hero = ref.current;
+        const header = document.querySelector("header");
+        if (!hero || !header) return undefined;
+        const apply = () => hero.style.setProperty("--header-h", `${header.getBoundingClientRect().height}px`);
+        apply();
+        if (typeof ResizeObserver === "undefined") return undefined;
+        const observer = new ResizeObserver(apply);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, [ref]);
+}
+
 function ImplementationPage() {
     const { t } = useTranslation("implementationPage");
     usePageMeta(t("seoTitle"), t("seoDescription"));
+    const heroRef = useRef(null);
+    useHeaderHeight(heroRef);
     const list = (key) => t(key, { returnObjects: true });
 
     return (
         <>
             <Header />
             <main className={s.page}>
-                <div className={p.hero}>
-                    <div className={`${s.wrap} ${p.hero_grid}`}>
-                        <div className={p.hero_text}>
+                <div className={p.hero} ref={heroRef}>
+                    <picture>
+                        <source
+                            media={WIDE}
+                            srcSet={`${HERO}-desktop-1200w.webp 1200w, ${HERO}-desktop.webp 1774w`}
+                            sizes="100vw"
+                            width={1774}
+                            height={887}
+                        />
+                        <img
+                            className={p.hero_bg}
+                            src={`${HERO}-mobile.webp`}
+                            srcSet={`${HERO}-mobile-640w.webp 640w, ${HERO}-mobile.webp 941w`}
+                            sizes="100vw"
+                            width={941}
+                            height={1672}
+                            alt=""
+                            fetchPriority="high"
+                            decoding="async"
+                        />
+                    </picture>
+                    <div className={`${s.wrap} ${p.hero_wrap}`}>
+                        <div className={p.hero_panel}>
                             <h1>{t("hero.title")}</h1>
                             <p className={s.lead}>{t("hero.intro")}</p>
                         </div>
-                        <Illustration name="hero-tools" priority />
                     </div>
+                    <div className={p.hero_scene} aria-hidden="true" />
                 </div>
 
                 <section>
