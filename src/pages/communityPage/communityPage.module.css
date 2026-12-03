@@ -101,3 +101,156 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* First screen (#58 AC-01): full width, at least one viewport minus the site header high (PO 03.12.2026), grows
+   with the text. Two approved frames of
+   «Карта из нескольких городов», chosen by <picture> with the same media query as below (WIDE in communityPage.jsx).
+
+   Default — phone, tablet, square or portrait screens: the portrait frame (941 × 1672). It keeps its proportions at
+   the full block width and sits on the bottom edge, so the participants, the table and the map always stay whole;
+   the panel takes the free upper part, and .hero_scene reserves the scene band (lower 620 of 1672 px of the frame,
+   = 620/941 of the width; the first head is at 1135) under it. Above the frame the block continues in the frame's own uniform wall colour, so
+   the background covers the whole block without cropping or stretching the scene. */
+.hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    --header-h: 79px; /* fallback until useHeaderHeight measures the header */
+    min-height: calc(100vh - var(--header-h));
+    min-height: calc(100svh - var(--header-h));
+    overflow: hidden;
+    background-color: #e6e0ea;
+}
+
+.hero_bg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.hero_wrap {
+    width: 100%;
+    padding-top: 16px;
+}
+
+.hero_scene {
+    flex: 1 0 auto;
+    width: 100%;
+    aspect-ratio: 941 / 620;
+}
+
+.hero_panel {
+    max-width: 720px;
+    padding: 22px 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .88);
+    box-shadow: 0 10px 30px rgba(16, 42, 67, .12);
+}
+
+.hero_panel h1 {
+    font-size: clamp(26px, 6.4vw, 40px);
+    margin-bottom: 16px;
+}
+
+.hero_panel p {
+    font-size: 16px;
+    line-height: 1.55;
+    color: #2b4560;
+}
+
+/* Header height fallbacks for the prerendered HTML (measured 03.12.2026, RU/KK/EN). */
+@media (max-width: 800px) {
+    .hero {
+        --header-h: 106px;
+    }
+}
+
+/* Phones: a more compact panel, so header + panel + scene fit one screen at 390 px in all three languages. */
+@media (max-width: 560px) {
+    .hero {
+        --header-h: 127px;
+    }
+
+    .hero_wrap {
+        padding-top: 12px;
+    }
+
+    .hero_panel {
+        padding: 18px;
+    }
+
+    .hero_panel h1 {
+        margin-bottom: 12px;
+    }
+
+    .hero_panel p {
+        font-size: 15px;
+        line-height: 1.5;
+    }
+}
+
+@media (max-width: 359px) {
+    .hero {
+        --header-h: 165px;
+    }
+}
+
+@media (min-width: 561px) {
+    .hero_wrap {
+        padding-top: 32px;
+    }
+
+    .hero_panel {
+        padding: 30px 32px;
+        border-radius: 20px;
+    }
+}
+
+/* Wide landscape screens: the wide frame (1672 × 941) covers the block (object-fit: cover, anchored right, so a
+   narrower screen trims the free left wall first). The scene (first chair at x 712, first participant at x 748 of
+   1672) then starts at W − 960·s, s = max(W / 1672, H / 941), H = one viewport minus the header: at 42.6 % of W on screens wider than
+   16:9 and at 100vw − 1.02·H on narrower ones. The panel ends at least 32 px before it (the margin also absorbs a
+   classic scrollbar, which vw counts). Below 1200 px or 16:10 the panel would get too narrow: portrait layout.
+   Low wide windows (e.g. 1920 × 400): cover then trims the frame at the top and bottom. The key band — heads, hands,
+   the map and its notes, y 270–720 of 941 with a margin — is 450/941 of the frame height = 0.269 × W, so the block is
+   at least 27vw high, and the vertical position 55 % = 270 / (941 − 450) puts exactly that band in the block. */
+@media (min-width: 1200px) and (min-aspect-ratio: 8/5) {
+    .hero {
+        flex-direction: row;
+        align-items: center;
+        min-height: max(calc(100vh - var(--header-h)), 27vw);
+        min-height: max(calc(100svh - var(--header-h)), 27vw);
+    }
+
+    .hero_bg {
+        top: 0;
+        height: 100%;
+        object-fit: cover;
+        object-position: 100% 55%;
+    }
+
+    .hero_wrap {
+        max-width: none;
+        margin: 0;
+        padding: 40px 0;
+    }
+
+    .hero_scene {
+        display: none;
+    }
+
+    .hero_panel {
+        width: min(520px, 39.1vw - 32px, 96.5vw - (100svh - var(--header-h)) * 1.02 - 32px);
+        max-width: none;
+        margin-left: 3.5vw;
+    }
+
+    .hero_panel h1 {
+        font-size: clamp(28px, 2.4vw, 40px);
+    }
+}

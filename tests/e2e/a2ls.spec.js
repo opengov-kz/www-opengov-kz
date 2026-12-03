@@ -1,5 +1,5 @@
 // Issue #42: Hero A2L-S panorama on /about (Q-OGK-HC-V2-DEC-01=A, Q-INT-01/02=A). /community left the panorama in #56
-// (one-column first screen, community.spec.js).
+// (own first screen since #56/#58, community.spec.js).
 // AC-INT-01…05: H1 | lead row 7fr/5fr above the whole 2:1 scene, 960px cap aligned with the H1 at >=1009px,
 // V2-P spacing per range, mobile full-bleed at <=560px, srcset/sizes, Approved H1, no overflow, RU/KK/EN.
 import { expect, test } from '@playwright/test';
