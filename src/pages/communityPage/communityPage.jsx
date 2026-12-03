@@ -5,8 +5,8 @@ import usePageMeta from '../../usePageMeta';
 import s from '../../ui/page.module.css';
 import c from './communityPage.module.css';
 
-// /community (#56): master text RU/KK/EN and layout approved 01.12.2026, four illustrations approved 02.12.2026
-// (WebP 1536 × 1024, 3:2, served as is from /illustrations). First screen in one column without CTA: the form,
+// /community (#56): master text RU/KK/EN and layout approved 01.12.2026. #58: the four illustrations are the Human
+// Civic versions approved 03.12.2026, same file names (WebP 1536 × 1024, 3:2, from the PNG originals, no upscale). First screen in one column without CTA: the form,
 // its submission and the button leading to it belong to a later stage. SEO texts stay as before (#56 Start Gate).
 const IMG = { width: 1536, height: 1024 };
 

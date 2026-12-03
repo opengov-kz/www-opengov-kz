@@ -1,7 +1,7 @@
 // Issue #56: /community «Сообщество» RU/KK/EN, first stage (Start Gate 02.12.2026, AC-01…AC-05). The expected copy is
 // read from tests/e2e/fixtures/community/<lang>.md, copied by hand from the Notion page «Сообщество /community —
 // мастер-текст RU, KK, EN и компоновка (Approved)» (01.12.2026), not from the app's locale JSON, so a drift on either
-// side fails AC-01. Images: the four WebP approved 02.12.2026 (1536 × 1024, SHA-256 in community-illustrations-v2.md).
+// side fails AC-01. Images: the four Human Civic versions approved 03.12.2026 (#58, WebP 1536 × 1024 from the Drive PNG originals).
 // Runs in both projects (1440 and 390 px); the screenshot test writes the six full-page evidence screenshots.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -13,10 +13,10 @@ import { LOCALES, localizedUrl, note, overflow, setLocale } from './helpers.js';
 const SITE = 'https://opengov.kz';
 const TOLERANCE = 1; // CSS px, AC-03
 const IMAGES = {
-  'community-why-work-together.webp': '3d16e5688404e7ca54b06b358e1c552e24a6554bdae648f5a8cdda0f172d156d',
-  'community-experts.webp': '8c547b533351fb2f31a2afead0dbd300c120b9e7140f1cf366e67079d0128efb',
-  'community-citizens.webp': 'd2d92da247ca2013d42fb259a4024c607ea1ed64303c9a1d107a6239130511fb',
-  'community-public-associations.webp': 'c0e82166199fa53403b633868bd0dbb038e4bfee4bb7a439a924cb157aae33dc',
+  'community-why-work-together.webp': '672945fc3b4bc207f5326cd72f5e682a49d365be87ed13980b770aaa32028e93',
+  'community-experts.webp': 'f74f2db3c2f752056385a99f9149c0a20a59332a18d776d47d00fbbb33c0d7bb',
+  'community-citizens.webp': '514a810d97ee0e680c125dc6520d5051df4d8a797b616ea5e073274d955d2d7c',
+  'community-public-associations.webp': '91f1cad42420b4a07f75ec9051db16fe037cbaafe73e0c91ebc2428c6f05b355',
 };
 const CARD_IMAGE = { experts: 'community-experts.webp', citizens: 'community-citizens.webp', associations: 'community-public-associations.webp' };
 
