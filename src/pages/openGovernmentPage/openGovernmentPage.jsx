@@ -1,8 +1,8 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import Link from '../../ui/link';
 import Header from '../../header/header';
 import Footer from '../../footer/footer';
-import Hero from '../../ui/hero';
 import ExternalLink from '../../ui/externalLink';
 import usePageMeta from '../../usePageMeta';
 import s from '../../ui/page.module.css';
@@ -11,6 +11,33 @@ import o from './openGovernmentPage.module.css';
 // /open-government (#52): RU master text, KK and EN Approved 30.11.2026, layout Approved 30.11.2026 (eight sections);
 // PO clarification 30.11.2026: no breadcrumbs in the first screen, the school example on the plain section background.
 // The page-specific layout lives in openGovernmentPage.module.css; the shared Hero and page styles are unchanged.
+// First block (#64, Fast Track Start Gate 03.12.2026, first screen Approved 03.12.2026): a full-screen Hero with its own
+// markup, modelled on /implementation (#62). Three approved frames of the same Human Civic scene — desktop 1774 × 887
+// (scene left, free wall right), tablet 1536 × 1024 and mobile 1024 × 1536 (sky on top) — chosen by <picture> with the
+// same media queries as the layouts in the CSS (DESKTOP and TABLET below). The existing H1 and both paragraphs stay HTML
+// text: right of the scene on wide screens, on a translucent white panel above the scene on tablets and phones. The
+// background is decorative (alt=""), loaded eagerly. Header + Hero fill the first screen; the Hero grows when needed.
+const HERO = '/illustrations/open-government-hero';
+// Keep in sync with openGovernmentPage.module.css. <picture> takes the first matching source, so TABLET applies only
+// where DESKTOP does not; phones narrower than 600 px get the portrait frame.
+const DESKTOP = '(min-width: 1024px) and (min-aspect-ratio: 3/2)';
+const TABLET = '(min-width: 600px)';
+
+// The header height depends on width and language (menu wrapping): the CSS holds per-breakpoint fallbacks for the
+// prerendered HTML, this sets the measured value and follows it (same approach as /implementation, #62).
+function useHeaderHeight(ref) {
+    useLayoutEffect(() => {
+        const hero = ref.current;
+        const header = document.querySelector('header');
+        if (!hero || !header) return undefined;
+        const apply = () => hero.style.setProperty('--header-h', `${header.getBoundingClientRect().height}px`);
+        apply();
+        if (typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(apply);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, [ref]);
+}
 const SOURCES = [
     'https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0438',
     'https://www.opengovpartnership.org/',
@@ -36,6 +63,8 @@ function Steps({ steps }) {
 function OpenGovernmentPage() {
     const { t } = useTranslation('openGovernmentPage');
     usePageMeta(t('seoTitle'), t('seoDescription'));
+    const heroRef = useRef(null);
+    useHeaderHeight(heroRef);
     const list = (key) => t(key, { returnObjects: true });
     const rich = (key) => <Trans t={t} i18nKey={key} components={{ strong: <strong /> }} />;
 
@@ -43,13 +72,43 @@ function OpenGovernmentPage() {
         <>
             <Header />
             <main className={s.page}>
-                <Hero
-                    title={t('hero.title')}
-                    image="hero-open-government"
-                >
-                    <p className={s.lead}>{rich('hero.p1')}</p>
-                    <p className={s.lead}>{rich('hero.p2')}</p>
-                </Hero>
+                <div className={o.hero} ref={heroRef}>
+                    <picture>
+                        <source
+                            media={DESKTOP}
+                            srcSet={`${HERO}-desktop-1200w.webp 1200w, ${HERO}-desktop.webp 1774w`}
+                            sizes="100vw"
+                            width={1774}
+                            height={887}
+                        />
+                        <source
+                            media={TABLET}
+                            srcSet={`${HERO}-tablet-1024w.webp 1024w, ${HERO}-tablet.webp 1536w`}
+                            sizes="100vw"
+                            width={1536}
+                            height={1024}
+                        />
+                        <img
+                            className={o.hero_bg}
+                            src={`${HERO}-mobile.webp`}
+                            srcSet={`${HERO}-mobile-640w.webp 640w, ${HERO}-mobile.webp 1024w`}
+                            sizes="100vw"
+                            width={1024}
+                            height={1536}
+                            alt=""
+                            fetchPriority="high"
+                            decoding="async"
+                        />
+                    </picture>
+                    <div className={`${s.wrap} ${o.hero_wrap}`}>
+                        <div className={o.hero_panel}>
+                            <h1>{t('hero.title')}</h1>
+                            <p className={s.lead}>{rich('hero.p1')}</p>
+                            <p className={s.lead}>{rich('hero.p2')}</p>
+                        </div>
+                    </div>
+                    <div className={o.hero_scene} aria-hidden="true" />
+                </div>
 
                 <section>
                     <div className={s.wrap}>
