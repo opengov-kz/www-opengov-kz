@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { LOCALES, localizedUrl, mainPageText, note, overflow, setLocale } from './helpers.js';
 
 const WIDTHS = [1440, 1024, 801, 800, 799, 768, 561, 560, 559, 390, 375, 320];
-// #56: /community has a one-column first screen without an illustration (community.spec.js).
+// #56/#58: /community has its own first screen (full-screen adaptive background, community.spec.js), not this hero.
 const TARGETS = { '/': 'hero-home-desktop', '/about': 'hero-about' };
 const desktopOnly = (testInfo) => test.skip(testInfo.project.name !== 'desktop-1440', 'viewport matrix runs once, in desktop project');
 
