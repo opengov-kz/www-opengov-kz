@@ -34,9 +34,9 @@ Public authorities explain why they made a decision, how they spent the funds al
 
 ## How it works in practice
 
-Imagine a city is planning to build a school. The published documents can tell residents where it will be built, how much funding was allocated, who won the contract and when the school is due to open.
+Imagine a city is planning to improve a neighbourhood park. The published documents can tell residents what the park will look like, which trees are to be preserved or removed, how much funding was allocated, who won the contract and when the work is due to be completed.
 
-While the plans are open for discussion, parents propose a safe pedestrian crossing near the school entrance. The authority responsible explains whether the crossing was included in the final plan and why. When the work is finished, residents can check whether the crossing was built and whether the school opened on time.
+After reviewing the plans, residents, experts and civil society organisations propose preserving existing trees and increasing the area of green space. The public authority responsible explains which proposals were incorporated into the final plans and why. Once the work is complete, citizens can check whether the improved park matches the approved plans and how public funds were spent.
 
 ## Elements of open government
 
