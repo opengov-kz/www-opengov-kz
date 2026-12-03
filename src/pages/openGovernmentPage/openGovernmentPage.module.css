@@ -167,3 +167,210 @@
         padding: 20px;
     }
 }
+
+/* First block (#64, first screen Approved 03.12.2026): a full-screen Hero modelled on /implementation (#62). Full width,
+   at least one viewport minus the site header high, grows with low windows or long text. Three approved frames of one
+   Human Civic scene, chosen by <picture> with the same media queries as below (DESKTOP and TABLET in
+   openGovernmentPage.jsx). Frame coordinates are in pixels of the original file.
+
+   Default — phones narrower than 600 px: the portrait frame (1024 × 1536) at the full block width, proportions kept,
+   on the bottom edge. Key area: faces from y 585, hands and documents down to y 1180, table edge y 1280; below y 1400
+   only legs and the lower half of the wheel, so the frame reaches 136 px (13.28 % of the width, a % margin is
+   relative to the width) below the block. .hero_scene reserves y 560–1400 (840/1024 of the width) under the panel,
+   which therefore always ends above the first head; the panel may cover the sky and the top of the flip chart.
+   Extra height (tall portrait screens) is split above and below the panel (auto margins), so the text neither sticks
+   to the header nor drifts away from the scene: below the panel it shows more of the frame's own sky. The top of the
+   frame fades into the block colour #e9f4fb (the free wall of the desktop frame). */
+.hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    --header-h: 79px; /* fallback until useHeaderHeight measures the header */
+    min-height: calc(100vh - var(--header-h));
+    min-height: calc(100svh - var(--header-h));
+    overflow: hidden;
+    background-color: #e9f4fb;
+}
+
+.hero_bg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin-bottom: -13.28%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%);
+    mask-image: linear-gradient(to bottom, transparent, #000 10%);
+}
+
+.hero_wrap {
+    width: 100%;
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-top: 16px;
+}
+
+.hero_scene {
+    flex: 0 0 auto;
+    width: 100%;
+    margin-top: 12px;
+    aspect-ratio: 1024 / 840;
+}
+
+.hero_panel {
+    max-width: 760px;
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .88);
+    box-shadow: 0 10px 30px rgba(16, 42, 67, .12);
+}
+
+.hero_panel h1 {
+    font-size: clamp(26px, 7vw, 32px);
+    margin-bottom: 12px;
+}
+
+.hero_panel p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #2b4560;
+}
+
+.hero_panel strong {
+    color: var(--og-navy);
+}
+
+/* Header height fallbacks for the prerendered HTML (same header as /implementation, measured 03.12.2026). */
+@media (max-width: 800px) {
+    .hero {
+        --header-h: 106px;
+    }
+}
+
+@media (max-width: 560px) {
+    .hero {
+        --header-h: 127px;
+    }
+}
+
+@media (max-width: 359px) {
+    .hero {
+        --header-h: 165px;
+    }
+}
+
+/* Tablet — 600 px and wider unless the desktop layout applies (TABLET in openGovernmentPage.jsx): the tablet frame
+   (1536 × 1024) at the full width under the panel, proportions kept. The frame is not cropped at the sides: the first
+   and the last participant touch its edges. Key area: faces from y 325, documents down to y 840, table edge y 915;
+   below y 914 only the table base, legs and the lower wheel, so the frame reaches 110 px (7.16 % of the width) below
+   the block. .hero_scene reserves y 290–914 (624/1536 of the width) under the panel. From 600 px the portrait frame
+   would need more than 512 CSS px, beyond its native width at DPR 2. */
+@media (min-width: 600px) {
+    .hero_bg {
+        margin-bottom: -7.16%;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%);
+        mask-image: linear-gradient(to bottom, transparent, #000 12%);
+    }
+
+    .hero_wrap {
+        padding-top: 24px;
+    }
+
+    .hero_scene {
+        margin-top: 16px;
+        aspect-ratio: 1536 / 624;
+    }
+
+    .hero_panel {
+        padding: 24px 28px;
+        border-radius: 20px;
+    }
+
+    .hero_panel h1 {
+        font-size: clamp(28px, 3.6vw, 36px);
+        margin-bottom: 14px;
+    }
+
+    .hero_panel p {
+        font-size: 16px;
+    }
+}
+
+/* Portrait tablets (3:4 and taller): the frame at the full width leaves spare height, so the text gets larger instead
+   of leaving wide empty bands around a small panel (768 × 1024, 820 × 1180 still fit one screen). */
+@media (min-width: 600px) and (max-aspect-ratio: 3/4) {
+    .hero_panel {
+        padding: 32px 36px;
+    }
+
+    .hero_panel h1 {
+        font-size: clamp(32px, 5vw, 44px);
+        margin-bottom: 18px;
+    }
+
+    .hero_panel p {
+        font-size: clamp(17px, 2.3vw, 19px);
+        line-height: 1.6;
+    }
+}
+
+/* Desktop — wide landscape screens (DESKTOP in openGovernmentPage.jsx): the desktop frame (1774 × 887, 2:1) on the left,
+   the text right of the scene on the frame's free wall, left-aligned. The scene ends at x 1150 (wheelchair), the wall
+   from x 1160 on is plain #e9f4fb, the block colour, so the frame needs no crop on the right and the block continues
+   seamlessly past it.
+   - H = block height = max(one viewport minus the header, 30vw); low wide windows grow to 30vw.
+   - Frame width F = min(2H, (96.5vw − 472 px) / 0.654): the frame fills the block height, unless the text column
+     (at least 440 px, 32 px after the scene, 3.5vw right margin) would get narrower; then the frame is smaller and its
+     top (sky) fades into the block colour. The frame is never cropped at the top or the bottom.
+   - Text column: from 0.654·F + 32 px, at most 560 px wide, vertically centred.
+   Boundary 1024 px and 3:2: from there the column keeps 440 px and the frame at least about 2/3 of the block height
+   (1024 × 683: 394 of 604 px; 1440 × 960: 701 of 881 px), where the tablet layout would already outgrow the first
+   screen (1199 × 750: +118 px). Narrower or taller screens (1024 × 768, portrait tablets) keep the tablet layout. */
+@media (min-width: 1024px) and (min-aspect-ratio: 3/2) {
+    .hero {
+        --hh: max(100svh - var(--header-h), 30vw);
+        --fw: min(2 * var(--hh), (96.5vw - 472px) / 0.654);
+        flex-direction: row;
+        align-items: center;
+        min-height: max(calc(100vh - var(--header-h)), 30vw);
+        min-height: var(--hh);
+    }
+
+    .hero_bg {
+        width: var(--fw);
+        margin-bottom: 0;
+    }
+
+    .hero_wrap {
+        width: min(560px, 96.5vw - 0.654 * var(--fw) - 32px);
+        max-width: none;
+        margin: 0 0 0 calc(0.654 * var(--fw) + 32px);
+        padding: 40px 0;
+    }
+
+    .hero_scene {
+        display: none;
+    }
+
+    .hero_panel {
+        max-width: none;
+        padding: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .hero_panel h1 {
+        font-size: clamp(32px, 2.6vw, 44px);
+        margin-bottom: 20px;
+    }
+
+    .hero_panel p {
+        font-size: clamp(16px, 1.2vw, 18px);
+        line-height: 1.6;
+    }
+}

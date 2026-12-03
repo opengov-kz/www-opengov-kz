@@ -8,12 +8,14 @@ import { note, overflow } from './helpers.js';
 
 const WIDTHS = [1440, 1024, 801, 800, 768, 561, 560, 390, 375, 320];
 const HERO = {
-  '/open-government': 'hero-open-government', '/tools/open-data': 'hero-open-data',
+  '/tools/open-data': 'hero-open-data',
   '/tools/open-budgets': 'hero-open-budgets', '/tools/legal-acts': 'hero-legal-acts',
 };
 // #62 (Start Gate PO 03.12.2026): /implementation has its own full-screen Hero with the adaptive hero-tools frames
 // (checked in implementation.spec.js); here it keeps only the route-wide checks (no card icons, overflow, errors).
-const OWN_HERO = ['/implementation'];
+// #64 (Fast Track Start Gate 03.12.2026): /open-government likewise has its own full-screen Hero with three approved
+// frames (checked in open-government.spec.js).
+const OWN_HERO = ['/open-government', '/implementation'];
 const ROUTES = [...Object.keys(HERO), ...OWN_HERO, '/projects'];
 // #52 (PO clarification 30.11.2026): /open-government has no breadcrumbs any more.
 const CRUMBS = ['/tools/open-data', '/tools/open-budgets', '/tools/legal-acts'];
