@@ -61,3 +61,5 @@ desktop.ini
 /.claude/skills/design-taste-frontend
 .taste-skill/
 .taste-lab/
+# Taste Guard: one-time mounts of protected sessions (never tracked, never nested-discovered)
+/.taste-mount/

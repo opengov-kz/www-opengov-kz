@@ -1,0 +1,18 @@
+{
+  "skillName": "design-taste-frontend",
+  "source": "~/.agents/skills/design-taste-frontend",
+  "lockFile": "~/.agents/.skill-lock.json",
+  "lockCommit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+  "manifest": ".claude/skills/design-taste-frontend.SHA256SUMS",
+  "browser": "%LOCALAPPDATA%/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-win64/chrome-headless-shell.exe",
+  "browserPattern": "/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-win64/chrome-headless-shell\\.exe$",
+  "browserSha256": "f77d8e27c8db1e4ac0399459a00e0c97bb9417adc393474cabaffebe2314ecb0",
+  "repo": {
+    "originUrls": ["https://github.com/opengov-kz/www-opengov-kz.git", "https://github.com/opengov-kz/www-opengov-kz", "git@github.com:opengov-kz/www-opengov-kz.git"],
+    "rootCommit": "ab6652fed0543da76060a4d00eb4188e0d8e82d1"
+  },
+  "browserNetwork": "loopback-only",
+  "allowedWorktree": ".worktrees/ISSUE-70",
+  "allowedBranch": "ISSUE-70",
+  "log": ".taste-mount/taste-guard.log"
+}
