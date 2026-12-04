@@ -14,10 +14,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "i18next": "^25.0.2",
+    "i18next": "^27.2.10",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-i18next": "^15.5.1",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.5.3"
   },
   "devDependencies": {
