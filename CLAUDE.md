@@ -30,6 +30,7 @@ npm run build             # client build + SSR prerender of the 27 URLs to dist/
 npm run preview           # serve the build with the Vercel routing and HTTP 404
 npm run test:e2e:smoke    # Playwright smoke (@smoke)
 npm run test:e2e          # full Playwright regression
+node scripts/check-publish.mjs   # before every push: no Taste Skill copy, mount, demo, evidence or local settings in new commits
 ```
 
 Playwright E2E tests live in `tests/e2e/`. Without `PW_BASE_URL` Playwright runs `npm run build` and `npm run preview` on port 4173 itself; with `PW_BASE_URL=https://<host>` it tests that deployment (optional `PW_STORAGE_STATE` for a protected Preview). There is no `npm test` script.
@@ -70,15 +71,30 @@ Images live in `public/` and must be referenced from the root (`/pp_Card1.png`),
 - **Что используется.** Только оригинальная неизменённая копия Taste Skill 2.5.1, коммит `952435f63acece7d2fcb4b4d3c1786c1c43603e0`, лицензия MIT. Копия установлена `npx skills` в `~/.agents/skills/design-taste-frontend` и лежит вне репозитория (Issue #70, Q-70-10=C).
   - В репозитории только `.claude/skills/design-taste-frontend.UPSTREAM.md` (происхождение, лицензии ресурсов, модель guard), `design-taste-frontend.LICENSE` и `design-taste-frontend.SHA256SUMS` (эталон 1631 файла).
   - Копию не редактировать, не нормализовать и не обновлять: никаких `npx skills update`, `add` или `remove`. Личный навык в `~/.claude/skills` не создавать. Новая версия — только по решению PO.
-- **Запуск — только через launcher** `.claude/taste-guard/launch.mjs` (guard, решения F-01…F-07, Issue #70). Команда одна и та же из корня worktree и из любой подпапки, например `src/`:
+- **Запуск — только через launcher** `.claude/taste-guard/launch.mjs` (guard, решения F-01…F-07, Issue #70).
+  - Сессия запускается во **внешнем терминале**, не во встроенном терминале VS Code. Решение PO по CP-5.4D, вариант b: встроенный терминал подключает к сессии расширение IDE и режим auto.
+  - Запуск — в worktree задачи `.worktrees/ISSUE-N`, из её корня или из любой подпапки, например `src/`:
   ```
-  node "$(git rev-parse --show-toplevel)/.claude/taste-guard/launch.mjs" -- --setting-sources project --strict-mcp-config
+  node "$(git rev-parse --show-toplevel)/.claude/taste-guard/launch.mjs" -- --setting-sources project --strict-mcp-config --permission-mode default
   ```
   - Аргументы после `--` передаются `claude`.
   - `--setting-sources project --strict-mcp-config` — проверенная конфигурация: пользовательские и локальные настройки, плагины и MCP в сессию не попадают.
-  - В CP-5.3 проверены неинтерактивные сессии (`-p`) из корня и `src/`. Интерактивный запуск тем же launcher отдельно не испытывался.
+  - `--permission-mode default`: каждое действие вне разрешённых подтверждается вручную, режим auto не применяется.
+  - При первом запуске в worktree Claude Code может показать «Quick safety check» — вопрос о доверии к папке и репозиторию. Отвечает пользователь (PO); Claude Code сам этот диалог не подтверждает.
+  - Stop hook ищет состояние сборки `.taste-skill/` в папке запуска и на два уровня ниже. Поэтому запускать из папки, где ведётся сборка задачи.
+  - Проверено:
+    - CP-5.3 — неинтерактивные сессии (`-p`) из корня и `src/`, Claude Code 2.1.336;
+    - CP-5.4D — интерактивная сессия (TTY) из `src/`, Claude Code 2.1.337 (действующая версия по решению PO).
+  - Если версия Claude Code другая — выполнить `--dry-run` и сообщить версию в Issue.
+- **Наличие worktree не разрешает работу с навыком.** Сессия допустима, только если её явно разрешает Start Gate Issue N.
 - **Предусловия.** Launcher проверяет их сам и при любом расхождении печатает `STOP` и ничего не подключает:
-  - worktree и ветка из `config.json` (сейчас только `.worktrees/ISSUE-70`, ветка `ISSUE-70`). Работа с навыком в worktree другой Issue требует отдельного решения PO об изменении конфигурации guard;
+  - Запуск идёт из зарегистрированной worktree `.worktrees/ISSUE-<N>` этого репозитория на ветке `ISSUE-<N>` с тем же N. В `config.json` записан шаблон `.worktrees/ISSUE-<N>`, `ISSUE-<N>`, поэтому правка под каждую Issue не нужна.
+  - Отказ (`STOP`), если:
+    - это основной checkout, чужой репозиторий или чужой origin;
+    - номер в имени ветки не совпадает с номером worktree, или HEAD отсоединён (detached);
+    - папка не зарегистрирована как worktree или принадлежит другой;
+    - путь идёт через junction или symlink;
+    - задана переменная `GIT_DIR`, `GIT_WORK_TREE` или `GIT_COMMON_DIR`;
   - файлы guard закоммичены и равны `HEAD`;
   - копия навыка: коммит lock и 1631 файл совпадают с `SHA256SUMS`;
   - браузер — Playwright `chrome-headless-shell` 1248 с проверкой пути и SHA-256;
@@ -137,7 +153,8 @@ Images live in `public/` and must be referenced from the root (`/pp_Card1.png`),
   - копия, guard или браузер не совпадают с эталоном;
   - нужны внешняя сеть, внешние ассеты, изменение guard, глобальных настроек или зависимостей;
   - FAIL гейта требует отступить от утверждённого SSOT (см. «Приоритет»);
-  - признаки запуска другого браузера или обхода guard.
+  - признаки запуска другого браузера или обхода guard;
+  - `node scripts/check-publish.mjs` завершился с exit 1 или 2 — push не выполнять.
 
   Не обходить STOP: сообщить в Issue и запросить решение.
 - **Пилот.** Первое практическое применение — редизайн `/community`, отдельной Issue после закрытия #70 (Q-70-20).
@@ -207,7 +224,12 @@ Notion OpenGov.kz является источником продуктовых �
 2. **Существующая ветка или worktree.** Если ветка `ISSUE-N` или каталог `.worktrees/ISSUE-N` уже существуют — сначала проверить их состояние (`git worktree list`, `git status`, `git log`). Не перезаписывать, не пересоздавать и не сбрасывать чужую работу; при сомнениях остановиться и сообщить. Продолжить работу в проверенной ветке без своей worktree можно командой без `-b`: `git worktree add .worktrees/ISSUE-N ISSUE-N`.
 3. **Работа только в своей worktree.** Все изменения Issue №N вносить только в `.worktrees/ISSUE-N`. Не редактировать файлы через основную рабочую директорию и не смешивать изменения разных Issues. Каталог `.worktrees/` игнорируется через корневой `.gitignore`; никогда не добавлять его содержимое в индекс.
 4. **Коммит.** Выполнить проверки из критериев приёмки Issue (и `npm run lint` / `npm run build`, если затронут код). В **сообщении каждого коммита** указывать маркер `#ISSUE-N`, например `docs: update navigation #ISSUE-12`. Это текст сообщения, а не Git tag — теги не создавать.
-5. **Push.** Опубликовать ветку: `git push -u origin ISSUE-N`.
+5. **Push.**
+   - Перед push выполнить `node scripts/check-publish.mjs` из worktree. Push допустим только при exit 0:
+     - exit 1 — найдены запрещённые файлы;
+     - exit 2 — проверку выполнить не удалось.
+   - Опубликовать ветку: `git push -u origin ISSUE-N`.
+   - CI `publish-check` повторяет проверку уже после push, поэтому первую публикацию он не предотвращает.
 6. **Безопасная очистка.** Срок — по «Последовательности сдачи» выше. Только после успешного push убедиться, что в worktree нет незакоммиченных (`git status`), игнорируемых (`git status --ignored`) и неотправленных (`git log origin/ISSUE-N..ISSUE-N`) уникальных данных, затем удалить её штатно: `git worktree remove .worktrees/ISSUE-N` — **без `--force`**. `git worktree remove` молча удаляет ignored-файлы, поэтому их проверка обязательна. Игнорирование Git не доказывает безопасность удаления: `node_modules/`, `dist/` и другие воспроизводимые ignored-артефакты допустимо считать неуникальными только после проверки отсутствия ручных изменений, секретов, локальных пользовательских или невосстановимых данных. Обязательные уникальные evidence до очистки загрузить в Google Drive (`Evidence/Issue-N/`) и проверить read-back на наличие и доступность; SHA-256 сверять для критичных файлов и наборов с контрольным манифестом. Если остались уникальные данные, не сохранённые в Git или Drive, загрузка в Drive не подтверждена, есть сомнения или push не прошёл — не удалять, остановиться и сообщить о блокере. Локальную и удалённую ветку `ISSUE-N` не удалять (`git branch -d/-D` не применять). Чужие worktrees, ветки и stash не трогать.
 7. **Финальный отчёт в Issue.** Без PR — публиковать после очистки по п. 6; с PR — до BA Review, а результат отложенной очистки публиковать отдельным комментарием. Указать Issue, имя и ссылку на ветку, base/head SHA, ссылку на PR (если создан), diff/файлы, результаты AC и проверок, свидетельства, результат очистки или статус worktree, ограничения и блокеры. Промежуточные комментарии — при значимых контрольных результатах, блокерах, существенных отклонениях и по Standard Track. Каждый обязательный комментарий проверять read-back. Если нет доступа к публикации комментариев в GitHub — передать готовый отчёт пользователю и не утверждать, что он опубликован.
 8. **Запрещено без разрешения PO:** создавать PR без явного разрешения Start Gate или отдельного решения PO; выполнять merge, production deployment/публикацию сайта и закрывать Issue вне пределов Release Gate. Push ветки не является разрешением на merge. После сдачи ожидать BA Review.

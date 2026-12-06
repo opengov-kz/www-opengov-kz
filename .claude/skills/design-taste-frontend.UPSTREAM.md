@@ -60,12 +60,19 @@ this version and nothing else; it does not promise isolation of the machine.
 | File | Role |
 |---|---|
 | `.claude/taste-guard/launch.mjs` | The only supported way to start a session: preflight, one-time mount, `claude --add-dir --settings`, unmount. Modes: none, `--dry-run` (checks only, writes nothing), `--cleanup` (removes orphan mounts of ended sessions only) |
-| `.claude/taste-guard/config.json` | Pinned values: lock commit, manifest, browser path pattern and SHA-256, repository, allowed worktree and branch (now `.worktrees/ISSUE-70`, `ISSUE-70`) |
+| `.claude/taste-guard/config.json` | Pinned values: lock commit, manifest, browser path pattern and SHA-256, repository, allowed worktree and branch as patterns `.worktrees/ISSUE-<N>`, `ISSUE-<N>` (CP-5.4D: any registered Issue worktree of this repository, with no edit per Issue) |
 | `.claude/taste-guard/mounts.mjs` | Finds and safely removes mounts (`.taste-mount/<nonce>/`, a junction); never touches the link target |
 | `.claude/taste-guard/preload.cjs` | Loaded into every Node process of the session (`NODE_OPTIONS`); acts only on scripts of the skill: checks the configuration, refuses the scripts excluded by F-02/F-04, allows only Node, the pinned headless shell 1248 and a short allowlist as child processes, Node network to loopback only, and starts the browser with loopback-only network flags behind a refusing loopback proxy |
 | `.claude/taste-guard/pretool.mjs` | PreToolUse hook, second line of defence: refuses the skill when the preflight fails, shell commands that start a browser directly, change the guard or reinstall browsers or skills, and writes to the guard files, the mount or the global copy |
 
-- **Preflight, fail-closed.** Identity of the worktree, branch, origin and root commit; guard files equal to `HEAD`; the copy:
+- **Preflight, fail-closed.** Identity:
+  - the worktree must be a registered `.worktrees/ISSUE-<N>` of this repository, on branch `ISSUE-<N>` with the same N;
+  - it is refused when it is the main checkout, a detached HEAD, reached through a junction or symlink, or when `GIT_DIR`,
+    `GIT_WORK_TREE` or `GIT_COMMON_DIR` is set;
+  - the origin and the root commit must match.
+
+  An existing worktree does not authorise a session: the Start Gate of Issue N must allow it.
+  Further checks: guard files equal to `HEAD`; the copy:
   lock commit and all 1631 files against `design-taste-frontend.SHA256SUMS` (LF/CRLF the only allowed difference); the browser
   path and SHA-256; `.taste-mount/` ignored; no orphan mounts. Any failure prints `STOP` and mounts nothing.
 - **Session settings.** `CHROME` = `CHROME_PATH` = the pinned headless shell 1248, only inside the session; no global or user
@@ -83,8 +90,30 @@ this version and nothing else; it does not promise isolation of the machine.
 - **Environment (Q-70-DEV-ENV-01=A).** The machine is an ordinary developer workstation: no Firewall, third-party process or
   global settings hash checks. A runtime uncertainty about the session itself (another browser, fallback or bypass signs, own
   stray processes or mounts) is a STOP.
-- **Verified scope (CP-5.3).** Non-interactive guarded sessions from the worktree root and `src/` with the original Stop hook and
-  checks; in the final session 14 browser starts, all the pinned shell with loopback flags. The limitations of the demo stand
+- **Verified scope (CP-5.3, CP-5.4D).** Non-interactive guarded sessions from the worktree root and `src/` with the original Stop hook and
+  checks; in the final session 14 browser starts, all the pinned shell with loopback flags. CP-5.4D: one interactive (TTY)
+  session through the launcher from `src/` on Claude Code 2.1.337:
+  - the skill loaded from the mount;
+  - the PreToolUse hook denied a guard read;
+  - the original `assets/layout/check.mjs` ran on the pinned shell with loopback flags;
+  - the original Stop hook ran after every answer;
+  - after exit the mount was removed.
+
+  Interactive sessions run in an external terminal (not the VS Code integrated terminal, which attaches the IDE extension and
+  auto mode) with `--setting-sources project --strict-mcp-config --permission-mode default`.
+- **Demo limitations.** The limitations of the demo stand
   (Q-70-COPY-01, DESIGN-01, GATE-03, LAZY-01) apply to `.taste-lab` only and are not carried over to the website.
-- **Not prevented by Git itself.** `git add -f` can still stage an ignored path; the repository has no pre-commit check. Never
-  force-add ignored paths of the skill, the mount or the demo.
+- **Not prevented by Git itself.** `git add -f` can still stage an ignored path, and the repository has no pre-commit check.
+  Never force-add ignored paths of the skill, the mount or the demo.
+- **Publication check (CP-5.4D, Q-70-GIT-PROTECTION-01=A).** `node scripts/check-publish.mjs` must exit 0 before every push.
+  - It checks the index, HEAD and every new commit, including files added and later deleted.
+  - It finds:
+    - the skill copy or mount;
+    - `.taste-*`, `.agents`, `.evidence` and `.worktrees`;
+    - local settings and `.env`;
+    - fonts outside `public/` and `src/`;
+    - links and submodules;
+    - any content equal to a file of `design-taste-frontend.SHA256SUMS`.
+  - Exit 1 means forbidden files were found; exit 2 means the check could not run. In both cases do not push.
+  - CI `.github/workflows/publish-check.yml` runs the same script with `--base origin/main`. It runs after the push, without
+    deployment, so it cannot prevent the first publication.
