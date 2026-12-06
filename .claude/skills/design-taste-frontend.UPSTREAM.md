@@ -2,8 +2,8 @@
 
 This repository does not hold or distribute the skill (GitHub Issue #70, PO decision Q-70-10=C). The original,
 unmodified skill is used only as a local copy outside public Git. Its mount point `.claude/skills/design-taste-frontend`
-(a folder or a link) is ignored by Git and must never be committed, also not with `git add -f`. The local connection,
-`CHROME_PATH` and the guard against the system browser are not yet confirmed or allowed (Issue #70, checkpoint CP-5).
+(a folder or a link) is ignored by Git and must never be committed, also not with `git add -f`. Sessions with the skill are
+started only through the project guard `.claude/taste-guard/launch.mjs` (Issue #70, CP-5; see «Guard» below and `CLAUDE.md`).
 
 Only three files of the skill are kept here:
 - this file;
@@ -45,9 +45,46 @@ This is a record of the licences stated by the primary sources. It is not a lega
 ## Scope in OpenGov.kz
 
 - **What it is.** A third-party Claude Code skill. Rules for using it are in `CLAUDE.md`, section «Использование Taste Skill».
-- **Scripts and hooks.** They are not run until the local connection is allowed (CP-5). Facts from Issue #70 (BA-Fix, Impact Review) on the pinned commit:
+- **Scripts and hooks.** They run only in a guard session (below). Facts from Issue #70 (BA-Fix, Impact Review) on the pinned commit:
   - Claude Code gives a skill's hook the folder of the loaded skill as `CLAUDE_PLUGIN_ROOT`, so the hook runs the `gate.mjs` of the copy the skill was loaded from.
   - The scripts take the browser from the standard `CHROME_PATH` when that file exists. Otherwise, without any warning, they start the system Chrome or Edge.
   - `assets/backgrounds/check.mjs` looks for the system Chrome before `CHROME_PATH`.
-  - Network loaders (`scripts/photos.mjs`, `scripts/icons.mjs`, `assets/components/fx-map/bake.mjs`) are not run without a separate PO decision.
+  - Network loaders (`scripts/photos.mjs`, `scripts/icons.mjs`, `assets/components/fx-map/bake.mjs`) are blocked by the guard (F-04); external material is added by hand only after a separate PO decision.
 - **What it does not touch.** The skill is not part of the website runtime. `npm run build`, `src/` and `public/` do not use it, and ESLint ignores its mount point.
+
+## Guard (Issue #70, CP-5.2–CP-5.4)
+
+The guard is a project safety catch for this pinned upstream version, not a sandbox (F-01, F-07). It covers the known risks of
+this version and nothing else; it does not promise isolation of the machine.
+
+| File | Role |
+|---|---|
+| `.claude/taste-guard/launch.mjs` | The only supported way to start a session: preflight, one-time mount, `claude --add-dir --settings`, unmount. Modes: none, `--dry-run` (checks only, writes nothing), `--cleanup` (removes orphan mounts of ended sessions only) |
+| `.claude/taste-guard/config.json` | Pinned values: lock commit, manifest, browser path pattern and SHA-256, repository, allowed worktree and branch (now `.worktrees/ISSUE-70`, `ISSUE-70`) |
+| `.claude/taste-guard/mounts.mjs` | Finds and safely removes mounts (`.taste-mount/<nonce>/`, a junction); never touches the link target |
+| `.claude/taste-guard/preload.cjs` | Loaded into every Node process of the session (`NODE_OPTIONS`); acts only on scripts of the skill: checks the configuration, refuses the scripts excluded by F-02/F-04, allows only Node, the pinned headless shell 1248 and a short allowlist as child processes, Node network to loopback only, and starts the browser with loopback-only network flags behind a refusing loopback proxy |
+| `.claude/taste-guard/pretool.mjs` | PreToolUse hook, second line of defence: refuses the skill when the preflight fails, shell commands that start a browser directly, change the guard or reinstall browsers or skills, and writes to the guard files, the mount or the global copy |
+
+- **Preflight, fail-closed.** Identity of the worktree, branch, origin and root commit; guard files equal to `HEAD`; the copy:
+  lock commit and all 1631 files against `design-taste-frontend.SHA256SUMS` (LF/CRLF the only allowed difference); the browser
+  path and SHA-256; `.taste-mount/` ignored; no orphan mounts. Any failure prints `STOP` and mounts nothing.
+- **Session settings.** `CHROME` = `CHROME_PATH` = the pinned headless shell 1248, only inside the session; no global or user
+  settings are changed. Verified effective configuration (CP-5.3): with `--setting-sources project --strict-mcp-config`, user and
+  local settings, user plugins and MCP servers are not loaded; there is no managed policy; the browser variables and the preload
+  come only from the guard file.
+- **Accepted exceptions (PO decisions).**
+  - F-02: `assets/backgrounds/check.mjs` is not available.
+  - F-04: the network loaders are blocked.
+  - S09: a manual start with the exact path of an active mount and without the guard settings (including an operator error) is
+    not prevented.
+  - G-3/FW-3: WebRTC may open wildcard UDP sockets (inbound).
+  - Q-70-IPV6-01=C: the packet semantics of the standard IPv6 probe of the shell are not verified.
+  - The nonce is not an access control.
+- **Environment (Q-70-DEV-ENV-01=A).** The machine is an ordinary developer workstation: no Firewall, third-party process or
+  global settings hash checks. A runtime uncertainty about the session itself (another browser, fallback or bypass signs, own
+  stray processes or mounts) is a STOP.
+- **Verified scope (CP-5.3).** Non-interactive guarded sessions from the worktree root and `src/` with the original Stop hook and
+  checks; in the final session 14 browser starts, all the pinned shell with loopback flags. The limitations of the demo stand
+  (Q-70-COPY-01, DESIGN-01, GATE-03, LAZY-01) apply to `.taste-lab` only and are not carried over to the website.
+- **Not prevented by Git itself.** `git add -f` can still stage an ignored path; the repository has no pre-commit check. Never
+  force-add ignored paths of the skill, the mount or the demo.
