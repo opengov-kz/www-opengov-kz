@@ -87,11 +87,14 @@ for (const locale of LOCALES) {
       await expect(page.locator('main h2'), 'seven h2 after the first screen = eight sections').toHaveCount(7);
       expect(await renderedBlocks(page)).toEqual(copy.blocks);
       await expect(page.locator('main a', { hasText: copy.cta.label })).toHaveCount(1);
-      // §4 school example on the plain section background, no separate panel (PO clarification 30.11.2026).
+      // §4: #66 (example Approved 03.12.2026) replaces the plain school example of #52 (PO clarification 30.11.2026,
+      // Notion Impact Review): the square example, H2 and two paragraphs on a translucent white panel over the frame.
+      // Details: «#66» describe at the end.
       const example = page.locator('main section').nth(2);
-      const exampleBg = await example.locator('h2 + div').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).paddingLeft]);
-      expect(exampleBg, 'example without its own background or padding').toEqual(['rgba(0, 0, 0, 0)', '0px']);
-      await expect(example.locator('h2 + div p')).toHaveCount(2);
+      const panel = example.locator('h2').locator('xpath=..');
+      expect(await panel.evaluate((e) => getComputedStyle(e).backgroundColor), 'example on the white panel').toBe(PANEL_BG66);
+      await expect(panel.locator('> p')).toHaveCount(2);
+      await expect(example.locator('picture img')).toHaveCount(1);
       note('ac-01', `${url}: ${copy.blocks.length} blocks, title and description match the fixture`);
     });
 
@@ -255,12 +258,14 @@ const SIZES64 = [
 
 // WCAG contrast of every text element of the panel against the pixels actually behind it: the text is made transparent,
 // the block is captured, and each pixel under the line boxes of an element is compared with the element's colour.
-// Returns the minimum per element (worst pixel).
-async function textContrast(page, hero) {
-  const items = await hero.evaluate((el) => {
-    const panel = el.querySelector('h1').parentElement;
+// Returns the minimum per element (worst pixel). `heading` is the tag of the panel heading, `hide` the selector of the
+// block whose text is made transparent (#66 reuses it for section 4).
+const textContrast = (page, hero) => panelContrast(page, hero, 'h1', 'main > div');
+async function panelContrast(page, root, heading, hide) {
+  const items = await root.evaluate((el, [heading, hide]) => {
+    const panel = el.querySelector(heading).parentElement;
     const out = [];
-    for (const e of panel.querySelectorAll('h1, p, strong')) {
+    for (const e of panel.querySelectorAll(`${heading}, p, strong`)) {
       const range = document.createRange();
       range.selectNodeContents(e);
       const cs = getComputedStyle(e);
@@ -269,10 +274,10 @@ async function textContrast(page, hero) {
     }
     const style = document.createElement('style');
     style.id = 'og64-hide';
-    style.textContent = 'main > div h1, main > div h1 *, main > div p, main > div p * { color: transparent !important; text-shadow: none !important; }';
+    style.textContent = `${[heading, `${heading} *`, 'p', 'p *'].map((t) => `${hide} ${t}`).join(', ')} { color: transparent !important; text-shadow: none !important; }`;
     document.head.append(style);
     return out;
-  });
+  }, [heading, hide]);
   const all = items.flatMap((i) => i.rects);
   const x0 = Math.floor(Math.min(...all.map((r) => r.x))), y0 = Math.floor(Math.min(...all.map((r) => r.y)));
   const x1 = Math.ceil(Math.max(...all.map((r) => r.x + r.w))), y1 = Math.ceil(Math.max(...all.map((r) => r.y + r.h)));
@@ -503,6 +508,229 @@ test.describe('#64 full-screen first block of /open-government', () => {
   test('AC-02 the served Hero WebP files are the approved derivatives (SHA-256)', async ({ request }, info) => {
     test.skip(info.project.name !== 'desktop-1440', 'desktop project only');
     for (const [file, sha] of Object.entries(HERO64)) {
+      const res = await request.get(`/illustrations/${file}`);
+      expect(res.status(), file).toBe(200);
+      expect(createHash('sha256').update(await res.body()).digest('hex'), file).toBe(sha);
+    }
+  });
+});
+
+// Issue #66 (Fast Track Start Gate 03.12.2026, example Approved 03.12.2026): section 4 «How it works in practice» —
+// the urban square example on three approved Human Civic frames (Drive, PO 03.12.2026: desktop 1765 × 891 sha256
+// a7354a65…, tablet 1448 × 1086 sha256 9d589983…, mobile 941 × 1672 sha256 7d444b0a…) served as WebP derived without
+// upscaling, a full-width background with the H2 and both paragraphs on a translucent white CSS panel. Layouts (same
+// media queries as openGovernmentPage.jsx and its CSS): desktop from 1600 px, tablet from 600 px, mobile below 600 px.
+// Own contexts at their own viewports (desktop project only); every run records an `og66` annotation and attaches a
+// screenshot of the section, the desktop/tablet/mobile controls also a full-page screenshot (evidence).
+const PANEL_BG66 = 'rgba(255, 255, 255, 0.9)';
+const TITLE66 = { ru: 'Как это работает на практике', kz: 'Бұл іс жүзінде қалай жұмыс істейді', en: 'How it works in practice' };
+// Protected part of each frame, in pixels of the original: desktop — the participants and the plan start at x 385
+// (the first participant's jacket; her hair from x 425), the panel keeps ≥ 16 px left of it; tablet and mobile —
+// the square, the participants and the plan start at y 240 / y 680, the panel keeps ≥ 16 px above.
+const FRAME66 = {
+  desktop: { w: 1765, h: 891, sceneX: 385 },
+  tablet: { w: 1448, h: 1086, sceneY: 240 },
+  mobile: { w: 941, h: 1672, sceneY: 680 },
+};
+const PRACTICE66 = {
+  'open-government-practice-desktop.webp': ['10b51626bf61ab254f25bf2c169798800edbf7f77fc5b17174d5bba805506df4', 1765],
+  'open-government-practice-tablet.webp': ['414b6df05f365580239a975fdd60fa9c6f3fc43f1530c902000c8f71c05743bc', 1448],
+  'open-government-practice-tablet-1024w.webp': ['d3fe40906736a3556200d58737b0b8bb1f25449ad56a1e3d36b25db8d732546a', 1024],
+  'open-government-practice-mobile.webp': ['5ae49ae07d891e0bd8ae5667d03ccfce7a54ebced69238478fac8c90a8d590d5', 941],
+  'open-government-practice-mobile-640w.webp': ['134d09e5dd00004aa6cdba034e53bf41da2ac019b3f6165f347c9c276159157f', 640],
+};
+const DESKTOP66 = '(min-width: 1600px)';
+const TABLET66 = '(min-width: 600px)';
+// AC-05 matrix plus both sides of the 600 px and 1600 px boundaries and a QHD control.
+const SIZES66 = [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 568], [1920, 400],
+  [1599, 900], [1600, 900], [599, 900], [600, 900], [2560, 1440]];
+// Full-page evidence: desktop, tablet, mobile.
+const FULL66 = ['1920x1080', '1024x768', '390x844'];
+
+const practice = (page) => page.locator('main section').nth(2);
+
+async function practiceReady(page) {
+  const sec = practice(page);
+  await sec.scrollIntoViewIfNeeded();
+  await expect.poll(() => sec.locator('img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await sec.locator('img').evaluate((i) => i.decode().catch(() => {}));
+  return sec;
+}
+
+async function practiceMetrics(sec) {
+  return sec.evaluate((el, [desktopQ, tabletQ]) => {
+    const box = (e) => e.getBoundingClientRect().toJSON();
+    const img = el.querySelector('img');
+    const panel = el.querySelector('h2').parentElement;
+    return { sec: box(el), img: box(img), panel: box(panel), file: new URL(img.currentSrc).pathname.split('/').pop(),
+      nw: img.naturalWidth, nh: img.naturalHeight, loading: img.getAttribute('loading'), alt: img.getAttribute('alt'),
+      panelBg: getComputedStyle(panel).backgroundColor, h2: panel.querySelector('h2').textContent,
+      ps: [...panel.querySelectorAll(':scope > p')].map((p) => p.textContent),
+      clipped: [...panel.querySelectorAll('h2, p')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+      scrollW: document.documentElement.scrollWidth, client: document.documentElement.clientWidth,
+      desktop: matchMedia(desktopQ).matches, tablet: matchMedia(tabletQ).matches };
+  }, [DESKTOP66, TABLET66]);
+}
+
+test.describe('#66 section 4 «How it works in practice»', () => {
+  for (const locale of LOCALES) {
+    const url = localizedUrl('/open-government', locale);
+    const blocks = approved(locale.key).blocks;
+    const at = blocks.indexOf(TITLE66[locale.key]);
+    for (const [width, height] of SIZES66) {
+      test(`AC-01…03 ${url} at ${width} × ${height}: frame, panel clear of the scene, approved text, contrast, no overflow`, async ({ browser, baseURL }, info) => {
+        test.skip(info.project.name !== 'desktop-1440', 'own viewports, desktop project only');
+        const context = await browser.newContext({ baseURL, viewport: { width, height } });
+        const page = await context.newPage();
+        await page.goto(url, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        const sec = await practiceReady(page);
+        const m = await practiceMetrics(sec);
+        const label = `${url} ${width}×${height}`;
+        const layout = m.desktop ? 'desktop' : m.tablet ? 'tablet' : 'mobile';
+        const f = FRAME66[layout];
+
+        // AC-03: the approved text of the language (fixture from Notion), HTML, nothing clipped, no overflow.
+        expect(at, 'practice title in the fixture').toBeGreaterThan(0);
+        expect.soft(m.h2, `${label}: H2`).toBe(blocks[at]);
+        expect.soft(m.ps, `${label}: two approved paragraphs`).toEqual([blocks[at + 1], blocks[at + 2]]);
+        await expect.soft(sec.locator('h2 strong, p strong, p b'), `${label}: no emphasis in the approved text`).toHaveCount(0);
+        expect.soft(m.clipped, `${label}: no clipped text`).toBe(0);
+        expect.soft(m.scrollW, `${label}: no horizontal scroll`).toBeLessThanOrEqual(m.client);
+        expect.soft(m.panel.left, `${label}: panel inside the viewport`).toBeGreaterThanOrEqual(0);
+        expect.soft(m.panel.right, `${label}: panel inside the viewport`).toBeLessThanOrEqual(m.client);
+        expect.soft(m.panel.top, `${label}: panel inside the section`).toBeGreaterThanOrEqual(m.sec.top);
+        expect.soft(m.panel.bottom, `${label}: panel inside the section`).toBeLessThanOrEqual(m.sec.bottom);
+        expect.soft(m.panelBg, `${label}: translucent white CSS panel (90 %)`).toBe(PANEL_BG66);
+
+        // AC-01: decorative, lazy (below the first screen), frame of this layout, full width, proportions kept, on the
+        // bottom edge and never cropped at the top (the section grows instead).
+        expect.soft(m.alt, `${label}: decorative`).toBe('');
+        expect.soft(m.loading, `${label}: lazy-loaded below the first screen`).toBe('lazy');
+        expect.soft(m.file, `${label}: ${layout} frame`).toMatch(new RegExp(`^open-government-practice-${layout}(-\\d+w)?\\.webp$`));
+        expect.soft(Math.abs(m.sec.width - m.client), `${label}: section at the full width`).toBeLessThanOrEqual(0.5);
+        expect.soft(Math.abs(m.img.width - m.sec.width), `${label}: frame at the full width`).toBeLessThanOrEqual(0.5);
+        expect.soft(Math.abs(m.img.left - m.sec.left), `${label}: frame on the left edge`).toBeLessThanOrEqual(0.5);
+        expect.soft(Math.abs(m.img.width / m.img.height - f.w / f.h), `${label}: proportions of the original`).toBeLessThanOrEqual(0.005);
+        expect.soft(Math.abs(m.img.bottom - m.sec.bottom), `${label}: frame on the bottom edge`).toBeLessThanOrEqual(0.5);
+        expect.soft(m.img.top, `${label}: frame not cropped at the top`).toBeGreaterThanOrEqual(m.sec.top - 0.5);
+
+        // AC-02: the panel stays off the participants, the plan and (tablet, mobile) the square.
+        const scale = m.img.width / f.w;
+        const record = { url, width, height, layout, file: m.file, section: [m.sec.top, m.sec.bottom].map((v) => Math.round(v - m.sec.top)),
+          img: [m.img.left, m.img.top - m.sec.top, m.img.width, m.img.height].map(Math.round),
+          grow: Math.round(m.sec.height - m.img.height), panel: [m.panel.left, m.panel.top - m.sec.top, m.panel.width, m.panel.height].map(Math.round) };
+        if (layout === 'desktop') {
+          const scene = m.img.left + f.sceneX * scale;
+          expect.soft(scene - m.panel.right, `${label}: panel ≥ 16 px left of the participants`).toBeGreaterThanOrEqual(16 - 0.5);
+          expect.soft(m.panel.width, `${label}: text column ≥ 300 px`).toBeGreaterThanOrEqual(300);
+          Object.assign(record, { sceneX: Math.round(scene), gap: Math.round(scene - m.panel.right) });
+        } else {
+          const scene = m.img.top + f.sceneY * scale;
+          expect.soft(scene - m.panel.bottom, `${label}: panel ≥ 16 px above the square and the participants`).toBeGreaterThanOrEqual(16 - 0.5);
+          Object.assign(record, { sceneY: Math.round(scene - m.sec.top), gap: Math.round(scene - m.panel.bottom) });
+        }
+
+        // AC-03 contrast on the actual background: ≥ 4.5:1 normal text, ≥ 3:1 large text.
+        const contrast = await panelContrast(page, sec, 'h2', 'main section:nth-of-type(3)');
+        for (const c of contrast) {
+          expect.soft(c.min, `${label}: ${c.tag} contrast ${c.min}:1 on ${c.bg}`).toBeGreaterThanOrEqual(c.large ? 3 : 4.5);
+        }
+        record.contrast = contrast.map((c) => `${c.tag}${c.large ? '(large)' : ''} ${c.min}`).join(', ');
+        note('og66', JSON.stringify(record));
+
+        const name = `og66-${locale.htmlLang}-${width}x${height}`;
+        const top = await page.evaluate(() => scrollY);
+        const file = info.outputPath(`${name}.png`);
+        await page.screenshot({ path: file, fullPage: true, animations: 'disabled',
+          clip: { x: 0, y: Math.floor(m.sec.top + top), width: m.client, height: Math.ceil(m.sec.height) } });
+        await info.attach(name, { path: file, contentType: 'image/png' });
+        if (FULL66.includes(`${width}x${height}`)) {
+          await page.locator('main img').evaluateAll((imgs) => Promise.all(imgs.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
+          const full = info.outputPath(`og66-page-${locale.htmlLang}-${width}x${height}.png`);
+          await page.screenshot({ path: full, fullPage: true, animations: 'disabled' });
+          await info.attach(`og66-page-${locale.htmlLang}-${width}x${height}`, { path: full, contentType: 'image/png' });
+        }
+        await context.close();
+      });
+    }
+  }
+
+  // AC-05: the browser picks the frame of the layout and a candidate that covers the rendered width × DPR where the
+  // original allows it; the remaining browser interpolation (rendered × DPR / native > 1) is recorded, never a file
+  // upscale. One practice file per page.
+  for (const [width, height] of [[2560, 1440], [1920, 1080], [1600, 900], [1599, 900], [1440, 900], [1024, 768], [768, 1024], [600, 900], [599, 900], [390, 844], [320, 568]]) {
+    for (const dpr of [1, 2]) {
+      test(`AC-05 practice frame choice at ${width} × ${height} DPR ${dpr}`, async ({ browser, baseURL }, info) => {
+        test.skip(info.project.name !== 'desktop-1440', 'own viewports, desktop project only');
+        const context = await browser.newContext({ baseURL, viewport: { width, height }, deviceScaleFactor: dpr });
+        const page = await context.newPage();
+        const requested = [];
+        page.on('request', (r) => { if (r.url().includes('/illustrations/open-government-practice')) requested.push(r.url().split('/').pop()); });
+        await page.goto('/open-government', { waitUntil: 'load' });
+        const m = await practiceMetrics(await practiceReady(page));
+        const layout = m.desktop ? 'desktop' : m.tablet ? 'tablet' : 'mobile';
+        const native = FRAME66[layout].w;
+        const needed = m.img.width * dpr;
+        const fileW = PRACTICE66[m.file] && PRACTICE66[m.file][1];
+        expect.soft(m.file, `${width}×${height}@${dpr}: ${layout} frame`).toMatch(new RegExp(`^open-government-practice-${layout}(-\\d+w)?\\.webp$`));
+        expect.soft(fileW, `${width}×${height}@${dpr}: candidate covers the need or is the native file`).toBeGreaterThanOrEqual(Math.min(needed, native) - 1);
+        expect.soft(requested, `${width}×${height}@${dpr}: exactly one practice file requested`).toHaveLength(1);
+        note('og66-dpr', JSON.stringify({ width, height, dpr, layout, file: m.file, fileWidth: fileW, rendered: Math.round(m.img.width),
+          needed: Math.round(needed), interpolation: Math.round(Math.max(1, needed / fileW) * 100) / 100 }));
+        await context.close();
+      });
+    }
+  }
+
+  // AC-01/05: below the first screen the practice frame is not the largest paint and the first block keeps its LCP.
+  test('AC-05 LCP stays in the first block at 1440 × 900 and 390 × 844', async ({ browser, baseURL }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'desktop project only');
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const context = await browser.newContext({ baseURL, viewport: { width, height } });
+      const page = await context.newPage();
+      await page.addInitScript(() => {
+        window.__og66 = null;
+        new PerformanceObserver((l) => { const e = l.getEntries().at(-1); window.__og66 = { el: e.element && (e.element.currentSrc || e.element.tagName),
+          inHero: Boolean(e.element && document.querySelector('main > div').contains(e.element)) }; })
+          .observe({ type: 'largest-contentful-paint', buffered: true });
+      });
+      await page.goto('/open-government', { waitUntil: 'load' });
+      await page.waitForTimeout(1000);
+      const lcp = await page.evaluate(() => window.__og66);
+      expect.soft(lcp && lcp.inHero, `${width}×${height}: LCP in the first block`).toBe(true);
+      expect.soft(String(lcp && lcp.el), `${width}×${height}: LCP is not the practice frame`).not.toContain('open-government-practice');
+      note('og66-vitals', JSON.stringify({ width, height, lcp }));
+      await context.close();
+    }
+  });
+
+  // AC-05: direct open and the language switch keep the approved section 4 of each language.
+  for (const locale of LOCALES) {
+    const url = localizedUrl('/open-government', locale);
+    test(`AC-05 ${url}: direct open and language switch keep the approved section 4`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop-1440', 'desktop project only');
+      const res = await page.goto(url, { waitUntil: 'load' });
+      expect(res.status()).toBe(200);
+      await page.evaluate(() => { window.__spa = 1; });
+      for (const other of [...LOCALES.filter((l) => l !== locale), locale]) {
+        const to = localizedUrl('/open-government', other);
+        await page.locator(`header ul a[hreflang="${langOf(other.key).hreflang}"]`).click();
+        await expect(page).toHaveURL(to);
+        const b = approved(other.key).blocks;
+        const i = b.indexOf(TITLE66[other.key]);
+        const m = await practiceMetrics(await practiceReady(page));
+        expect(m.h2, `${to}: H2`).toBe(b[i]);
+        expect(m.ps, `${to}: paragraphs`).toEqual([b[i + 1], b[i + 2]]);
+        expect(m.file, `${to}: tablet frame at 1440 px`).toMatch(/^open-government-practice-tablet(-1024w)?\.webp$/);
+      }
+      expect(await page.evaluate(() => window.__spa), 'language switch is SPA navigation').toBe(1);
+    });
+  }
+
+  test('AC-01 the served practice WebP files are the approved derivatives (SHA-256)', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'desktop project only');
+    for (const [file, [sha]] of Object.entries(PRACTICE66)) {
       const res = await request.get(`/illustrations/${file}`);
       expect(res.status(), file).toBe(200);
       expect(createHash('sha256').update(await res.body()).digest('hex'), file).toBe(sha);
