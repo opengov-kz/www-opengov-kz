@@ -13,9 +13,11 @@
 
   Preflight, in this order, fail-closed (STOP, exit 1, nothing mounted):
     1. identity: this file is <worktree>/.claude/taste-guard/launch.mjs; the worktree is <main checkout>/
-       <allowedWorktree> of the repository with the configured origin URL and root commit; its branch is
-       <allowedBranch>; the current folder is inside the worktree, belongs to its Git repository (not a nested
-       one) and is not inside .taste-mount;
+       .worktrees/ISSUE-<N> (N canonical: 1-999999, no leading zero, exact case), a real folder (no junction or
+       symlink), registered in the main checkout on branch ISSUE-<N> with the same N (not detached, not the main
+       checkout), of the repository with the configured origin URL and root commit; GIT_DIR, GIT_WORK_TREE and
+       GIT_COMMON_DIR are not set; the current folder is inside the worktree, belongs to its Git repository (not a
+       nested one) and is not inside .taste-mount. A worktree is not a Start Gate (CP-5.4D);
     2. guard files: launch.mjs, mounts.mjs, preload.cjs, pretool.mjs, config.json are committed and equal to HEAD;
     then for --dry-run and a launch:
     3. the source copy: lock commit and every file against the tracked SHA256SUMS (LF/CRLF the only allowed
@@ -63,16 +65,39 @@ const cfg = JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'), 'utf8'));
 const checks = [];
 const ok = (c) => checks.push(c);
 
-// 1. identity
+// 1. identity (CP-5.4D, Q-70-LAUNCHER-01=A): <main checkout>/.worktrees/ISSUE-<N> on branch ISSUE-<N>, one canonical N.
+// A worktree is not a Start Gate: the launcher only checks where it runs, not whether the Issue allows the skill.
+if (cfg.allowedWorktree !== '.worktrees/ISSUE-<N>' || cfg.allowedBranch !== 'ISSUE-<N>') fail('config.json: allowedWorktree/allowedBranch must be .worktrees/ISSUE-<N> and ISSUE-<N>');
+for (const v of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR']) if (process.env[v] !== undefined) fail(`${v} is set: Git location overrides are not allowed`);
 const wt = real(path.resolve(HERE, '..', '..'));
 const top = git(HERE, 'rev-parse', '--show-toplevel');
 if (!top || !same(real(top), wt) || path.basename(HERE) !== 'taste-guard') fail('the launcher is not at .claude/taste-guard of a Git worktree root');
 const common = git(wt, 'rev-parse', '--path-format=absolute', '--git-common-dir');
-if (!common || path.basename(common).toLowerCase() !== '.git') fail('cannot find the main checkout of this repository');
+const gitDir = git(wt, 'rev-parse', '--path-format=absolute', '--git-dir');
+if (!common || !gitDir || path.basename(common).toLowerCase() !== '.git') fail('cannot find the main checkout of this repository');
 const mainRoot = real(path.dirname(common));
-if (!same(wt, path.join(mainRoot, cfg.allowedWorktree))) fail(`only ${cfg.allowedWorktree} of this repository is allowed; this is ${fwd(wt)}`);
+if (same(real(gitDir), real(common))) fail(`the main checkout is not allowed; use ${cfg.allowedWorktree}`);
+const num = /^ISSUE-([1-9][0-9]{0,5})$/.exec(path.basename(wt)); // wt is the on-disk spelling (realpath), compared case-sensitively
+if (!num) fail(`only ${cfg.allowedWorktree} with a canonical Issue number is allowed; this is ${fwd(wt)}`);
+const allowedWorktree = cfg.allowedWorktree.replace('<N>', num[1]);
+const allowedBranch = cfg.allowedBranch.replace('<N>', num[1]);
+const expected = path.join(mainRoot, allowedWorktree);
+if (!same(wt, expected)) fail(`only ${cfg.allowedWorktree} of this repository is allowed; this is ${fwd(wt)}`);
+for (const p of [path.dirname(expected), expected]) {
+  let st = null;
+  try { st = fs.lstatSync(p); } catch { /* missing */ }
+  if (!st || st.isSymbolicLink() || !st.isDirectory()) fail(`${fwd(p)} must be a real folder, not a link (junction/symlink)`);
+}
 const branch = git(wt, 'symbolic-ref', '--short', '-q', 'HEAD');
-if (branch !== cfg.allowedBranch) fail(`branch ${branch || '(detached)'} is not ${cfg.allowedBranch}`);
+if (branch !== allowedBranch) fail(`branch ${branch || '(detached)'} is not ${allowedBranch}`);
+// registered: the main checkout lists exactly this folder with this branch, and its admin entry points back here
+const entries = (git(mainRoot, 'worktree', 'list', '--porcelain') || '').split(/\r?\n\r?\n/).map((b) => Object.fromEntries(
+  b.split(/\r?\n/).filter(Boolean).map((l) => { const i = l.indexOf(' '); return i < 0 ? [l, true] : [l.slice(0, i), l.slice(i + 1)]; })));
+const reg = entries.filter((e) => typeof e.worktree === 'string' && same(real(e.worktree), wt));
+let back = null;
+try { back = real(path.dirname(path.resolve(fs.readFileSync(path.join(gitDir, 'gitdir'), 'utf8').trim()))); } catch { /* no admin entry */ }
+if (reg.length !== 1 || reg[0].branch !== `refs/heads/${allowedBranch}` || reg[0].prunable !== undefined
+  || !same(path.dirname(real(gitDir)), path.join(real(common), 'worktrees')) || !same(back, wt)) fail(`${fwd(wt)} is not a registered worktree of this repository on ${allowedBranch}`);
 const origin = git(wt, 'remote', 'get-url', 'origin');
 if (!cfg.repo.originUrls.includes(origin)) fail(`origin ${origin || '(none)'} is not the configured repository`);
 const roots = (git(wt, 'rev-list', '--max-parents=0', 'HEAD') || '').split(/\s+/);
@@ -83,7 +108,7 @@ const ctop = git(cwd, 'rev-parse', '--show-toplevel');
 if (!ctop || !same(real(ctop), wt)) fail('the current folder belongs to another Git repository');
 const root = path.join(wt, '.taste-mount');
 if (inside(cwd, root)) fail('do not start it from inside .taste-mount');
-ok(`identity: ${fwd(wt)} = ${cfg.allowedWorktree}, branch ${branch}, origin and root commit, cwd ${fwd(path.relative(wt, cwd)) || '.'}`);
+ok(`identity: ${fwd(wt)} = ${allowedWorktree}, branch ${branch}, registered worktree, origin and root commit, cwd ${fwd(path.relative(wt, cwd)) || '.'}`);
 
 // 2. guard files committed and unchanged
 for (const f of ['launch.mjs', 'mounts.mjs', 'preload.cjs', 'pretool.mjs', 'config.json']) {

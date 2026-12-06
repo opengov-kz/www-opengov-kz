@@ -12,7 +12,7 @@
     "rootCommit": "ab6652fed0543da76060a4d00eb4188e0d8e82d1"
   },
   "browserNetwork": "loopback-only",
-  "allowedWorktree": ".worktrees/ISSUE-70",
-  "allowedBranch": "ISSUE-70",
+  "allowedWorktree": ".worktrees/ISSUE-<N>",
+  "allowedBranch": "ISSUE-<N>",
   "log": ".taste-mount/taste-guard.log"
 }
