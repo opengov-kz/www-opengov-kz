@@ -1,0 +1,4 @@
+# Issue #70: the upstream MIT licence text of Taste Skill and the SHA-256 reference list of its 1631 files stay
+# byte-exact (LF) on every checkout, with no CRLF conversion by core.autocrlf. The skill itself is not in this repository.
+design-taste-frontend.LICENSE -text
+design-taste-frontend.SHA256SUMS -text
