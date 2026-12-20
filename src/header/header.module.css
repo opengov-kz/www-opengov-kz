@@ -1,6 +1,6 @@
 /* Global body defaults kept from the previous header for the legacy pages (out of #26 scope). */
 body {
-  font-family: "Inter";
+  font-family: var(--og-font);
   background-color: #fff;
 }
 
@@ -22,17 +22,19 @@ body {
   min-height: 78px;
 }
 
+/* #84, brand book 2.0: the mark stays >= 32 px wide; the padding keeps the clear space of two ring thicknesses
+   (48 of 216 viewBox units, about 9 px at 40 px height) free of other elements, and is part of the target. */
 .logo {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--og-navy);
+  display: inline-flex;
+  flex: none;
+  padding: 9px 0;
+  margin-right: 9px;
 }
 
-.logo::before {
-  content: '◩';
-  content: '◩' / '';
-  color: var(--og-blue);
-  margin-right: 10px;
+.logo img {
+  display: block;
+  width: auto;
+  height: 40px;
 }
 
 .nav {
@@ -43,6 +45,7 @@ body {
 }
 
 .nav a {
+  white-space: nowrap;
   color: var(--og-navy);
   font-size: 14px;
   font-weight: 600;
@@ -93,7 +96,9 @@ body {
   color: #fff;
 }
 
-@media (max-width: 800px) {
+/* #84: logo 2.0 and Inter make the one-row header about 930 px wide (RU), so the navigation moves to the second
+   row below 960 px instead of 800 px (Q-OGK-DESIGN-11=A: wrap, no burger). */
+@media (max-width: 960px) {
   .wrap {
     flex-wrap: wrap;
     padding: 14px 18px;
@@ -115,8 +120,15 @@ body {
     gap: 8px 12px;
   }
 
+  /* phones: 28 px keeps the mark at 32 px wide; its clear space (6 px) is kept by the header padding (12 px),
+     the row gap (8 px) and the column gap (12 px), so the logo itself needs no padding */
   .logo {
-    font-size: 20px;
+    padding: 0;
+    margin-right: 0;
+  }
+
+  .logo img {
+    height: 28px;
   }
 
   .nav {

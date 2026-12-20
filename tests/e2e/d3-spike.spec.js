@@ -199,7 +199,7 @@ test.describe('@d3 #44 language URLs', () => {
     await expect(page).toHaveURL('/en/projects');
     await expectHead(page, find(EN, '/projects'));
 
-    await page.locator('header a', { hasText: 'OpenGov.kz' }).click(); // logo keeps the language
+    await page.locator('header').getByRole('link', { name: 'OpenGov.kz', exact: true }).click(); // logo keeps the language (#84: image logo, name from alt)
     await expect(page).toHaveURL('/en');
     await expectHead(page, find(EN, '/'));
 
