@@ -14,8 +14,8 @@ OpenGov.kz is an independent non-profit civic initiative for open government in 
 
 - **Local** — development and the Playwright Test gate (`npm run preview` mirrors the Vercel routing).
 - **Preview** — Vercel builds every pushed branch automatically (deployment target Preview, alias `www-opengov-kz-git-<branch>-….vercel.app`); it does not touch Staging or Production.
-- **Staging** — https://www-opengov-kz.vercel.app/ (approved MVP demonstration URL, DEC-OGK-MVP-URL-01, 2026-11-05). Vercel deploys `main` automatically with the technical target `production`, but for the project this is Staging; merging to `main` updates it, so the merge rules of «Порядок работы» apply.
-- **Production** — https://opengov.kz, a separate environment (also the canonical origin in `src/routing.js`). A release there is a separate PO decision (BRULE-TEST-04).
+- **Staging** — https://www-opengov-kz.vercel.app/ (approved MVP demonstration URL, DEC-OGK-MVP-URL-01, 2026-11-05). Vercel builds `main` automatically with the technical target `production`; for the project this is Staging, so the merge rules of «Порядок работы» apply.
+- **Production** — https://opengov.kz (`opengov.kz` 308 → `www.opengov.kz`; also the canonical origin in `src/routing.js`). Both are production domains of the Vercel project, but «Auto-assign Custom Production Domains» is off (#79, PO decision of 20.12.2026): a new `main` build stays *staged* and reaches Production only by promotion of that specific verified deployment, which is a separate PO decision (BRULE-TEST-04).
 
 Deployment status alone (`READY`) does not constitute functional acceptance.
 
@@ -240,7 +240,7 @@ Notion OpenGov.kz является источником продуктовых �
 - **Merge технических изменений и документации** без изменения публичного поведения — самостоятельно после успешных проверок, если нет специального ограничения.
 - **Merge изменений, видимых пользователю**, — после приёмки PO конкретного проверенного head (Preview и краткая демонстрация). Если результат изменился — повторно проверить затронутое и получить приёмку изменённого результата. Приёмка фиксируется в Issue или PR.
 - **После merge** проверить: PR merged, commit в `main`, ожидаемый diff, deployment Staging и AC на Staging. Каждый обязательный критерий — Passed, Failed, Not Verified или N/A с обоснованием. `READY` и главная страница не доказывают работоспособность всех маршрутов, языков и мобильной версии.
-- **Production** (https://opengov.kz) — только по отдельному решению PO.
+- **Production** (https://opengov.kz) — только по отдельному решению PO о конкретной проверенной сборке (deployment id и commit SHA). Автопривязка production-доменов в Vercel отключена (#79), поэтому merge в `main` Production не меняет; не включать её и не менять домены без решения PO. Выпуск — promotion этой сборки (Vercel: Deployments → … → Promote; `vercel promote <url>`), без пересборки. После promotion: алиасы `opengov.kz`/`www.opengov.kz` указывают на неё, ключевые URL RU/KK/EN и 404 отвечают как на Staging, Playwright smoke с `PW_BASE_URL=https://www.opengov.kz`. Откат — Instant Rollback по решению PO (после rollback Vercel сам отключает автопривязку).
 - **Закрытие Issue** как Completed — самостоятельно после всех обязательных AC, проверок, необходимой приёмки и проверки после merge, затем read-back. При Failed или Not Verified Issue остаётся открытой, факты фиксируются.
 
 ### Безопасная очистка worktree

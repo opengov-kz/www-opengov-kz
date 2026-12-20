@@ -138,7 +138,8 @@ Skills `speckit-*` вызываются в чате Claude Code, запущен�
 2. Пользовательское изменение — показать PO Preview и кратко продемонстрировать; merge только после приёмки PO этого head SHA в Issue или PR.
 3. Pre-merge: `gh pr view N --json headRefOid,baseRefOid,mergeable,statusCheckRollup`; head равен проверенному, нет конфликтов, CI `publish-check` успешен, diff в scope, `main` актуален.
 4. Merge commit (как в истории проекта): `gh pr merge <PR> --merge --match-head-commit <SHA> --subject "Merge PR #<PR>: <тема> #ISSUE-N"`. Ветку не удалять.
-5. После merge: commit в `main`, ожидаемый diff, deployment Staging (Vercel) завершён, AC на Staging проверены (критерии — Passed / Failed / Not Verified / N/A с причиной). Production не трогать.
+5. После merge: commit в `main`, ожидаемый diff, deployment Staging (Vercel) завершён, AC на Staging проверены (критерии — Passed / Failed / Not Verified / N/A с причиной). Production не трогать; проверить, что `opengov.kz` и `www.opengov.kz` остались на прежней сборке (`list_deployment_aliases` новой сборки не содержит их).
+5a. Выпуск на Production — только по решению PO, называющему deployment id и commit SHA: promotion этой сборки без пересборки, затем алиасы, ключевые URL RU/KK/EN и 404, `PW_BASE_URL=https://www.opengov.kz npm run test:e2e:smoke`; результат — комментарием в Issue. Автопривязку доменов не включать.
 6. Закрыть Issue (`gh issue close N --reason completed`), только если все обязательные критерии Passed или обоснованно N/A; read-back `gh issue view N --json state,stateReason`.
 
 ## 5. Комментарии в Issue и read-back
