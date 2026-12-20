@@ -9,7 +9,8 @@ import s from '../../ui/page.module.css';
 import o from './openGovernmentPage.module.css';
 
 // /open-government (#52): RU master text, KK and EN Approved 30.11.2026, layout Approved 30.11.2026 (eight sections);
-// PO clarification 30.11.2026: no breadcrumbs in the first screen, the school example on the plain section background.
+// PO clarification 30.11.2026: no breadcrumbs in the first screen. Section 4 is replaced by the illustrated square
+// example of #66 (below).
 // The page-specific layout lives in openGovernmentPage.module.css; the shared Hero and page styles are unchanged.
 // First block (#64, Fast Track Start Gate 03.12.2026, first screen Approved 03.12.2026): a full-screen Hero with its own
 // markup, modelled on /implementation (#62). Three approved frames of the same Human Civic scene — desktop 1774 × 887
@@ -38,6 +39,16 @@ function useHeaderHeight(ref) {
         return () => observer.disconnect();
     }, [ref]);
 }
+// Section 4 «How it works in practice» (#66, Fast Track Start Gate 03.12.2026, example Approved 03.12.2026): the urban
+// square example on three approved Human Civic frames — desktop 1765 × 891, tablet 1448 × 1086, mobile 941 × 1672 —
+// as a full-width background; the H2 and both paragraphs stay HTML text on a translucent white CSS panel. The frame is
+// chosen by <picture> with the same media queries as the layouts in openGovernmentPage.module.css. Below the first
+// screen, so the background is lazy-loaded and decorative (alt="").
+const PRACTICE = '/illustrations/open-government-practice';
+// Keep in sync with openGovernmentPage.module.css (section 4). TABLET applies only where DESKTOP does not.
+const PRACTICE_DESKTOP = '(min-width: 1600px)';
+const PRACTICE_TABLET = '(min-width: 600px)';
+
 const SOURCES = [
     'https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0438',
     'https://www.opengovpartnership.org/',
@@ -138,13 +149,42 @@ function OpenGovernmentPage() {
                     </div>
                 </section>
 
-                <section>
-                    <div className={s.wrap}>
-                        <h2>{t('practice.title')}</h2>
-                        <div className={o.example}>
-                            <p>{rich('practice.p1')}</p>
-                            <p>{rich('practice.p2')}</p>
+                <section className={o.practice}>
+                    <picture>
+                        <source
+                            media={PRACTICE_DESKTOP}
+                            srcSet={`${PRACTICE}-desktop.webp 1765w`}
+                            sizes="100vw"
+                            width={1765}
+                            height={891}
+                        />
+                        <source
+                            media={PRACTICE_TABLET}
+                            srcSet={`${PRACTICE}-tablet-1024w.webp 1024w, ${PRACTICE}-tablet.webp 1448w`}
+                            sizes="100vw"
+                            width={1448}
+                            height={1086}
+                        />
+                        <img
+                            className={o.practice_bg}
+                            src={`${PRACTICE}-mobile.webp`}
+                            srcSet={`${PRACTICE}-mobile-640w.webp 640w, ${PRACTICE}-mobile.webp 941w`}
+                            sizes="100vw"
+                            width={941}
+                            height={1672}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </picture>
+                    <div className={o.practice_frame} aria-hidden="true" />
+                    <div className={o.practice_column}>
+                        <div className={o.practice_panel}>
+                            <h2>{t('practice.title')}</h2>
+                            <p>{t('practice.p1')}</p>
+                            <p>{t('practice.p2')}</p>
                         </div>
+                        <div className={o.practice_scene} aria-hidden="true" />
                     </div>
                 </section>
 

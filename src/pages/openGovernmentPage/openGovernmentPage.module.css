@@ -84,9 +84,173 @@
     overflow-wrap: break-word;
 }
 
-/* §4 Practical example on the plain section background, no panel (PO clarification 30.11.2026). */
-.example {
-    max-width: 78ch;
+/* §4 «How it works in practice» (#66, example Approved 03.12.2026). Full-width Human Civic background, H2 and two
+   paragraphs on a translucent white panel. Three approved frames chosen by <picture> with the same media queries as
+   below (PRACTICE_DESKTOP and PRACTICE_TABLET in openGovernmentPage.jsx). Frame coordinates are in pixels of the
+   original file.
+
+   The section is one grid cell holding two layers:
+   - .practice_frame — the frame's own proportions, so the section is never lower than the whole frame;
+   - .practice_column — the panel and, under it, .practice_scene, which reserves the part of the frame that the
+     panel must not cover (tablet and mobile: everything from the top of the square down).
+   The section is as high as the taller layer. The frame sits on the bottom edge at the full width, never cropped or
+   distorted; when the text needs more height than the frame offers, the section grows upwards and the top of the frame
+   fades into the sky colour of the section (#c4e6fb, the sky of the three frames).
+
+   Default — phones narrower than 600 px: the portrait frame (941 × 1672). Sky down to y 680; from y 680 the tree crown
+   and the square (paths, pavilion, visitors), heads from y 1130, the plan on the table y 1350–1500. The panel stays in
+   the sky: .practice_scene reserves y 680–1672 (992/941 of the width). */
+section.practice {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    overflow: hidden;
+    background: #c4e6fb;
+}
+
+.practice_frame,
+.practice_column {
+    grid-area: 1 / 1;
+}
+
+.practice_frame {
+    width: 100%;
+    aspect-ratio: 941 / 1672;
+}
+
+.practice_bg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%);
+    mask-image: linear-gradient(to bottom, transparent, #000 6%);
+}
+
+.practice_column {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    min-width: 0;
+    padding-top: 24px;
+}
+
+.practice_panel {
+    width: calc(100% - 32px);
+    margin: 0 16px;
+    padding: 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .9);
+    box-shadow: 0 10px 30px rgba(16, 42, 67, .12);
+}
+
+.practice_panel h2 {
+    font-size: clamp(24px, 6.4vw, 30px);
+    margin-bottom: 14px;
+    overflow-wrap: break-word;
+}
+
+.practice_panel p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #2b4560;
+    overflow-wrap: break-word;
+}
+
+.practice_scene {
+    flex: 0 0 auto;
+    width: 100%;
+    margin-top: 16px;
+    aspect-ratio: 941 / 992;
+}
+
+/* Tablet — 600 px and wider unless the desktop layout applies: the tablet frame (1448 × 1086). Sky in the middle down
+   to y 240; from y 240 the tops of the square (buildings, trees, pavilion, paths, visitors), heads from y 490, the plan
+   y 790–960. The panel sits in the sky at the width of the page content; .practice_scene reserves y 240–1086
+   (846/1448 of the width). */
+@media (min-width: 600px) {
+    .practice_frame {
+        aspect-ratio: 1448 / 1086;
+    }
+
+    .practice_column {
+        padding-top: 32px;
+    }
+
+    /* Left edge on the page content (.wrap: 1112 px + 24 px padding); the paragraphs keep the 78ch line of the page
+       (.readable_p) and the panel fits them. */
+    .practice_panel {
+        width: fit-content;
+        max-width: calc(100% - 48px);
+        margin: 0 24px;
+        padding: 24px 28px;
+        border-radius: 20px;
+    }
+
+    @supports (width: min(1px, 2px)) {
+        .practice_panel {
+            margin: 0 max(24px, (100% - 1112px) / 2);
+        }
+    }
+
+    .practice_panel h2 {
+        font-size: clamp(26px, 3.4vw, 34px);
+    }
+
+    .practice_panel p {
+        max-width: 78ch;
+    }
+
+    .practice_scene {
+        aspect-ratio: 1448 / 846;
+    }
+}
+
+/* Desktop — 1600 px and wider (PRACTICE_DESKTOP in openGovernmentPage.jsx): the panoramic frame (1765 × 891), panel on
+   the left, discussion on the right. Left of x 380 the frame shows only trees, flowers and the flip chart; from x 385
+   the first participant (her hair from x 425, y 415; her jacket from x 385 below y 560), the other participants and the
+   plan on the table further right. The panel keeps 16 px left of x 380 (21.5 % of the width) and is vertically centred
+   on the frame; a longer text makes the section higher and the frame stays on the bottom edge.
+   Boundary 1600 px, measured on the RU/KK/EN text: from here the panel is at least 304 px wide and the text fits the
+   frame height (RU 1600: panel 782 px, frame 808 px). Narrower, the column drops to 270 px at 1440 (about 30
+   characters a line) and the section has to grow by 200–500 px of empty sky above the frame, so screens below 1600 px
+   keep the tablet frame with the text above the scene. */
+@media (min-width: 1600px) {
+    .practice_frame {
+        aspect-ratio: 1765 / 891;
+    }
+
+    .practice_column {
+        align-self: center;
+        padding: 24px 0;
+    }
+
+    .practice_panel {
+        width: calc(21.5% - 40px);
+        max-width: none;
+        margin: 0 0 0 24px;
+        padding: 24px;
+    }
+
+    @supports (width: min(1px, 2px)) {
+        .practice_panel {
+            margin: 0 0 0 24px;
+        }
+    }
+
+    .practice_panel h2 {
+        font-size: clamp(26px, 1.6vw, 32px);
+    }
+
+    .practice_scene {
+        display: none;
+    }
 }
 
 /* §5 Five text rows: title left of the description, above it at <=800px. */
