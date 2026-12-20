@@ -18,7 +18,8 @@ function Footer() {
     <footer className={styles.footer}>
       <div className={styles.wrap}>
         <div>
-          <strong className={styles.brand}>OpenGov.kz</strong>
+          {/* #84: white version of logo 2.0 on Navy */}
+          <img className={styles.brand} src="/brand/opengov-horizontal-white.svg" alt="OpenGov.kz" width="922" height="216" />
           <p className={styles.disclaimer}>{t('disclaimer')}</p>
         </div>
         <ul className={styles.links}>

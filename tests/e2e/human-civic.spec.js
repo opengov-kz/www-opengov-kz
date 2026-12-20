@@ -145,7 +145,9 @@ test.describe('@human-civic #38', () => {
 
   test('HC-IMP-04 illustrations are decorative, absent from the accessibility tree, after H1 in DOM order', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    await expect(page.getByRole('img')).toHaveCount(0);
+    // #84: the header and footer logos are informative images (alt OpenGov.kz); the illustrations are in main.
+    await expect(page.locator('main').getByRole('img')).toHaveCount(0);
+    await expect(page.getByRole('img', { name: 'OpenGov.kz', exact: true })).toHaveCount(2);
     const order = await page.evaluate(() => {
       const h1 = document.querySelector('main h1');
       return [...document.querySelectorAll('main img')].map((img) => Boolean(h1.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING));

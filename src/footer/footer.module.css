@@ -15,7 +15,10 @@
 }
 
 .brand {
-    font-weight: 700;
+    display: block;
+    width: auto;
+    height: 36px;
+    margin: 9px 0 18px;
 }
 
 .disclaimer {

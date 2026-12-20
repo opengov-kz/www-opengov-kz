@@ -29,7 +29,10 @@ function Header() {
   return (
     <header className={styles.top}>
       <div className={styles.wrap}>
-        <Link className={styles.logo} to="/">OpenGov.kz</Link>
+        {/* #84: logo 2.0, horizontal colour version on white; the alt text is the accessible name of the link */}
+        <Link className={styles.logo} to="/">
+          <img src="/brand/opengov-horizontal-color.svg" alt="OpenGov.kz" width="922" height="216" />
+        </Link>
 
         <nav aria-label={t('navLabel')} className={styles.nav}>
           {NAV.map(({ to, key, children }) => (

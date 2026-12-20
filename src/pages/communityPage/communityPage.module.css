@@ -164,16 +164,17 @@
 }
 
 /* Header height fallbacks for the prerendered HTML (measured 03.12.2026, RU/KK/EN). */
-@media (max-width: 800px) {
+/* #84: two-row header below 961 px, logo 2.0 and Inter (measured 20.12.2026, RU/KK/EN: 125 px; 92 px on some widths 390-560 px). */
+@media (max-width: 960px) {
     .hero {
-        --header-h: 106px;
+        --header-h: 125px;
     }
 }
 
 /* Phones: a more compact panel, so header + panel + scene fit one screen at 390 px in all three languages. */
 @media (max-width: 560px) {
     .hero {
-        --header-h: 127px;
+        --header-h: 125px;
     }
 
     .hero_wrap {
@@ -196,7 +197,7 @@
 
 @media (max-width: 359px) {
     .hero {
-        --header-h: 165px;
+        --header-h: 125px;
     }
 }
 
