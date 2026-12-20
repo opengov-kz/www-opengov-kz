@@ -1,0 +1,23 @@
+# Issue #70 CP-5.4D (Q-70-GIT-PROTECTION-01=A): composition of published files, an additional check AFTER a push.
+# It cannot prevent the first publication: run `node scripts/check-publish.mjs` locally before every push.
+# No deployment, no secrets, read-only token; Vercel is not involved.
+name: publish-check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  publish-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Files of this push or pull request (index, HEAD and every commit not in main)
+        run: |
+          node --version
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          node scripts/check-publish.mjs --base origin/main

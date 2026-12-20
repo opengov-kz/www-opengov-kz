@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist', '.evidence', '.worktrees', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', '.evidence', '.worktrees', 'playwright-report', 'test-results', '.claude/skills/design-taste-frontend', '.taste-lab', '.taste-skill'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

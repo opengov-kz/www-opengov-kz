@@ -1,31 +1,32 @@
 ---
 name: task-lifecycle
-description: Use for every OpenGov.kz GitHub Issue that Claude Code executes — from reading the Issue and Start Gate through worktree, checks, commit/push/PR, Issue comments with read-back, finishing the branch and the deferred worktree cleanup after Post-Merge Verification. Also use before applying superpowers:finishing-a-development-branch or superpowers:using-git-worktrees in this repository.
+description: Use for every OpenGov.kz GitHub Issue that Claude Code executes — from reading the Issue and choosing the process (lightweight or Spec Kit SDD) through worktree, checks, commit/push/PR, merge, Staging verification, Issue comments with read-back, closing the Issue and the deferred worktree cleanup. Also use before applying superpowers:finishing-a-development-branch or superpowers:using-git-worktrees in this repository.
 ---
 
 # Claude Task Lifecycle (OpenGov.kz)
 
-Нормы — [NR-04 v2.3](https://app.notion.com/p/41d341823d5581a597cad2023822c254) §§6–11 и раздел CLAUDE.md «Процесс работы с GitHub Issues». При расхождении действует NR-04. Skill задаёт порядок действий и не расширяет полномочия.
+Нормы — [NR-04 v3.0](https://app.notion.com/p/43c341823d5581f58cb1ec2a1648610d) §§3–5, Constitution `.specify/memory/constitution.md` и раздел CLAUDE.md «Порядок работы». При расхождении действует NR-04. Skill задаёт порядок действий и не расширяет полномочия.
 
-## 1. Start Gate
+## 1. Issue, scope и процесс
 
-1. Прочитать Issue и все комментарии: `gh issue view N --comments`.
-2. Определить Track, утверждённый scope и редакцию AC, явные полномочия (worktree, commit, push, PR, Drive). Источник полномочий — решение PO в Issue или Notion.
-3. Start Gate нет или он не покрывает операцию — выполнять только read-only диагностику и готовить отчёт или Change Manifest (NR-04 §§6, 7.4).
-4. Merge, deployment, закрытие Issue и удаление веток — только в пределах Release Gate (§9).
+1. Прочитать Issue и все комментарии: `gh issue view N --comments`. Найти связанные PR (`gh pr list --state all --search "ISSUE-N"`) и решения PO в Notion.
+2. Определить scope, AC и **специальные ограничения** Issue: адресные STOP, принятые риски, запреты. Они действуют до прямого решения PO и сильнее общих полномочий.
+3. Выбрать процесс (CLAUDE.md, «Выбор процесса»): облегчённый — Issue с проверяемыми AC; SDD — Spec Kit, каталог `specs/ISSUE-<N>-<short-name>` (раздел 3a).
+4. Обычная работа в пределах поручения PO отдельного Start Gate не требует (NR-04 v3.0 §4). Решение PO нужно для операций из CLAUDE.md, «Нужно решение PO». Если такая операция нужна — остановить только её, продолжать независимую работу и задать PO вопрос напрямую.
+5. Merge, проверка Staging и закрытие Issue — по разделу 4a; Production — только по отдельному решению PO; ветки не удалять.
 
 ## 2. Входные материалы
 
 Актуальный манифест определяется **только** по последнему комментарию Issue со строкой `Handoff-Status` от **уполномоченного автора** (skill `task-handoff`, раздел 6). Искать «последний файл в папке» или `manifest.json` нельзя. Все проверки ниже работают по принципу fail-closed: если что-то не подтверждено, результат — `Handoff Blocked`.
 
 **Шаг 1. Уполномоченные авторы.**
-- `LOGINS` — GitHub-логины, **явно названные** в действующем Start Gate этой Issue (решение PO в Issue или Notion).
+- `LOGINS` — GitHub-логины, **явно названные** PO для передачи входных файлов этой Issue (в Issue, в поручении PO или в Notion).
 - Не выводить логины из прав доступа, авторства комментариев или участия в Issue. Не задавать список в skill.
-- Если Start Gate логинов не называет — `LOGINS` пуст, результат `Handoff Blocked`. Подготовить минимальный вопрос PO и остановить только приём передачи.
+- Если PO логинов не назвал — `LOGINS` пуст, результат `Handoff Blocked`. Задать PO минимальный вопрос и остановить только приём передачи.
 - Каждый логин дополнительно подтверждается API: право `admin`, `maintain` или `write`.
 
 ```bash
-LOGINS="<логины из Start Gate через пробел>"
+LOGINS="<логины, названные PO, через пробел>"
 ALLOWED="["
 for L in $LOGINS; do
   case $L in *[!A-Za-z0-9-]*) echo "AUTHOR REJECTED: '$L' (недопустимые символы)"; continue;; esac
@@ -100,7 +101,7 @@ console.log(e.length ? "MANIFEST META BLOCKED: " + e.join("; ") : "MANIFEST META
 
 ## 3. Worktree
 
-Worktree создаётся только при локальной работе с репозиторием (§7.1). Перед созданием:
+Worktree создаётся только при локальной работе с репозиторием (NR-04 v3.0 §5). Перед созданием:
 
 ```bash
 git fetch origin
@@ -109,28 +110,48 @@ git branch -a --list '*ISSUE-N*'
 ```
 
 - Ветки и каталога нет: `git worktree add -b ISSUE-N .worktrees/ISSUE-N origin/main`.
-- Ветка или каталог уже есть: CLAUDE.md, п. 2. Не перезаписывать и не сбрасывать.
+- Ветка или каталог уже есть: CLAUDE.md, «Git worktree, проверки и push», п. 2. Не перезаписывать и не сбрасывать.
 - Все изменения — только в `.worktrees/ISSUE-N`. Чужие worktrees, ветки и stash не трогать, даже если они выглядят устаревшими.
+
+## 3a. Spec Kit SDD (новая или существенно меняемая функциональность)
+
+Skills `speckit-*` вызываются в чате Claude Code, запущенного в `.worktrees/ISSUE-N`; сессия, начатая до появления skills в checkout, их не видит — запустить новую.
+
+1. `/speckit-specify` с явным каталогом `SPECIFY_FEATURE_DIRECTORY=specs/ISSUE-<N>-<short-name>`: что и зачем, ссылки на Issue и утверждённые страницы Notion. Ветку Spec Kit не создаёт — работа остаётся в `ISSUE-N`.
+2. `/speckit-clarify` — при значимой неопределённости; продуктовые вопросы — PO напрямую. Не более трёх `[NEEDS CLARIFICATION]` в спецификации.
+3. `/speckit-plan` — в существующей архитектуре; Constitution Check без нарушений или с обоснованием в Complexity Tracking.
+4. `/speckit-tasks`, затем `/speckit-analyze` (read-only). Находки CRITICAL/HIGH исправить в артефакте-источнике и повторить analyze.
+5. `/speckit-implement` по фазам, затем `/speckit-converge`; повторять до `Converged`.
+6. Артефакты `specs/ISSUE-<N>-…` коммитятся вместе с реализацией. `tasks.md` не превращать в Issues.
+
+Небольшое исправление — без этого раздела: Issue с проверяемыми AC.
 
 ## 4. Проверки, commit, push
 
-- Проверки по AC; для кода — `npm run lint`, `npm run build` (включает `check:routes`), применимый Playwright: `npm run test:e2e:smoke` или `npm run test:e2e` (§16). Скрипта `npm test` в проекте нет.
-- В сообщении каждого commit — маркер `#ISSUE-N`. Push: `git push -u origin ISSUE-N`. Force-push — только по явному решению PO.
+- Проверки по AC; для кода — `npm run lint`, `npm run build` (включает `check:routes`), применимый Playwright: `npm run test:e2e:smoke` или `npm run test:e2e`. Скрипта `npm test` в проекте нет. Проверки не ослаблять.
+- В сообщении каждого commit — маркер `#ISSUE-N`. Перед push — `node scripts/check-publish.mjs`, только при exit 0. Push: `git push -u origin ISSUE-N`. Force-push — только по явному решению PO.
 - Обязательные бинарные evidence загрузить в Drive до отчёта (skill `task-handoff`, шаги 3–5).
+
+## 4a. PR, merge, Staging и закрытие
+
+1. PR: `gh pr create --base main --head ISSUE-N`, в описании — Issue (`Refs #N`), спецификация, проверки. Preview Vercel собирается автоматически.
+2. Пользовательское изменение — показать PO Preview и кратко продемонстрировать; merge только после приёмки PO этого head SHA в Issue или PR.
+3. Pre-merge: `gh pr view N --json headRefOid,baseRefOid,mergeable,statusCheckRollup`; head равен проверенному, нет конфликтов, CI `publish-check` успешен, diff в scope, `main` актуален.
+4. Merge commit (как в истории проекта): `gh pr merge <PR> --merge --match-head-commit <SHA> --subject "Merge PR #<PR>: <тема> #ISSUE-N"`. Ветку не удалять.
+5. После merge: commit в `main`, ожидаемый diff, deployment Staging (Vercel) завершён, его алиасы содержат `www-opengov-kz-git-main-qbs-kz.vercel.app`, AC проверены на https://www-opengov-kz-git-main-qbs-kz.vercel.app (критерии — Passed / Failed / Not Verified / N/A с причиной). Production не трогать; проверить, что `opengov.kz` и `www.opengov.kz` остались на прежней сборке (`list_deployment_aliases` новой сборки не содержит их).
+5a. Выпуск на Production — только по решению PO, называющему deployment id и commit SHA: promotion этой сборки без пересборки, затем алиасы, ключевые URL RU/KK/EN и 404, `PW_BASE_URL=https://www.opengov.kz npm run test:e2e:smoke`; результат — комментарием в Issue. Автопривязку доменов не включать.
+6. Закрыть Issue (`gh issue close N --reason completed`), только если все обязательные критерии Passed или обоснованно N/A; read-back `gh issue view N --json state,stateReason`.
 
 ## 5. Комментарии в Issue и read-back
 
-Промежуточный комментарий публикуется:
-- при контрольном результате (preflight, готовый PR, пройденные проверки);
-- при блокере или существенном отклонении;
-- при Standard Track — на каждом этапе.
+Промежуточный комментарий — только при блокере, существенном отклонении или вопросе PO.
 
-Финальный комментарий (§8) содержит: Issue, ветку, base/head SHA, PR, diff/файлы, AC (Passed / Failed / Not Verified / N/A с обоснованием), проверки, evidence, ограничения, блокеры, статус worktree.
+Краткая сдача (один комментарий): что сделано, ветка, base/head SHA, PR, спецификация, AC (Passed / Failed / Not Verified / N/A с обоснованием), проверки, evidence, ограничения, статус worktree. Результат merge, Staging, очистки и закрытия — отдельным коротким комментарием после них.
 
 Публикация и read-back каждого обязательного комментария (одна команда Bash):
 
 ```bash
-REPORT=/путь/к/report.md   # вне репозитория (scratchpad), в Git не коммитить (§8)
+REPORT=/путь/к/report.md   # вне репозитория (scratchpad), в Git не коммитить
 norm() { tr -d '\r' | sed -e 's/[[:space:]]*$//' | awk 'NF{p=1} p' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
 URL=$(gh issue comment N --body-file "$REPORT"); ID=${URL##*issuecomment-}
 case $ID in ''|*[!0-9]*) echo "PUBLISH FAILED: '$URL'";; *)
@@ -146,23 +167,23 @@ case $ID in ''|*[!0-9]*) echo "PUBLISH FAILED: '$URL'";; *)
 
 ## 6. Завершение ветки (`superpowers:finishing-a-development-branch`)
 
-Skill применяется только в рамках NR-04 §7.5:
+Skill применяется только так:
 
 | Шаг skill | В OpenGov.kz |
 |---|---|
 | Step 1 (тесты) | Проверки из раздела 4, а не `npm test` |
-| Option 1 (локальный merge) | Не применяется. Merge — только через PR и Release Gate |
-| Option 2 (push + PR) | Штатное завершение, если PR разрешён. Иначе push и отчёт |
+| Option 1 (локальный merge) | Не применяется. Merge — только через PR по разделу 4a |
+| Option 2 (push + PR) | Штатное завершение |
 | Option 3 (оставить как есть) | Пауза, сдачей не считается |
 | Discard | Только по решению PO. `git branch -d` и `git branch -D` не применять |
 | Step 6 (очистка) | По разделу 7 этого skill |
 
-Совместимость: зафиксированный SHA-256 активного `finishing-a-development-branch/SKILL.md` — `8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65` (Issue #34). При другом SHA-256 перечитать skill и сверить поведение с этой таблицей. Изменение SHA само по себе не блокирует задачу (§7.5). При конфликте остановить затронутую операцию, сообщить в Issue и провести Impact Review.
+Совместимость: зафиксированный SHA-256 активного `finishing-a-development-branch/SKILL.md` — `8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65` (Issue #34). При другом SHA-256 перечитать skill и сверить поведение с этой таблицей. Изменение SHA само по себе не блокирует задачу. При конфликте остановить затронутую операцию, сообщить в Issue и провести Impact Review.
 
 ## 7. Очистка worktree
 
-Когда выполнять (§7.3):
-- **PR создан** — worktree сохраняется до merge. Очистка — после успешной Post-Merge Verification, результат публикуется отдельным комментарием;
+Когда выполнять:
+- **PR создан** — worktree сохраняется до merge. Очистка — после успешной проверки после merge (раздел 4a, п. 5);
 - **PR закрыт без merge** — очистка только после фиксации причины и решения PO;
 - **PR не создаётся** — очистка до итогового отчёта.
 

@@ -1,24 +1,24 @@
 {
-  "name": "qbssolutions",
+  "name": "www-opengov-kz",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://Daelijek.github.io/qbsSolutions",
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/check-routes.js",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js && node scripts/check-routes.js --dist",
     "check:routes": "node scripts/check-routes.js",
+    "check:speckit": "node scripts/check-speckit.mjs",
     "lint": "eslint .",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test --grep @smoke",
     "preview": "vite preview"
   },
   "dependencies": {
-    "i18next": "^25.0.2",
+    "i18next": "^27.2.10",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-i18next": "^15.5.1",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.5.3"
   },
   "devDependencies": {
