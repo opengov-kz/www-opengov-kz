@@ -1,50 +1,116 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# OpenGov.kz Constitution
+
+Constitution сайта OpenGov.kz: устойчивые продуктовые и инженерные принципы, по которым Spec Kit
+проверяет каждую спецификацию, план, задачи и реализацию. Фактический контекст приложения
+(команды, архитектура, маршруты) и порядок работы агента — в `CLAUDE.md`; правила процесса —
+[NR-04 v3.0](https://app.notion.com/p/43c341823d5581f58cb1ec2a1648610d). Здесь их не повторяют.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Статический сайт на утверждённом стеке
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Сайт остаётся статическим: React 19, Vite 6, React Router 7, i18next, CSS Modules, prerender
+  всех языковых URL при сборке и гидратация на клиенте. Нет backend, API, CMS, runtime-сервера и
+  секретов на клиенте.
+- `src/routing.js` — единственный источник маршрутов и языков; `vercel.json` только генерируется
+  из него.
+- Новые зависимости, смена стека, изменение архитектурных границ, интеграции и внешние сервисы
+  требуют решения PO до реализации.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Обоснование: сайт независимой гражданской инициативы должен быть простым, дешёвым в поддержке и
+предсказуемым при публикации.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Утверждённый контент и источники истины
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- OpenGov.kz — независимая некоммерческая гражданская инициатива, а не официальный
+  государственный ресурс (решение PO #68). Это обязательно отражается на сайте и не изменяется.
+- Пользовательские тексты, переводы, карта страниц и дизайн-система берутся из утверждённых
+  материалов Notion OpenGov.kz. Реализация не меняет утверждённый текст, факты, CTA и формулировки
+  ради проверок, удобства вёрстки или рекомендаций Skills.
+- Нет вымышленного контента: демонстрационных проектов, участников, результатов и статистики.
+- OG — независимая база предметных знаний, только для чтения.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Обоснование: доверие к гражданской инициативе зависит от точности опубликованных утверждений.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Три языка — RU, KK, EN
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Каждая страница существует в трёх языковых URL: RU без префикса, `/kk`, `/en`. Язык определяется
+  только адресом и не сохраняется в cookies или Web Storage.
+- Каждая пользовательская строка есть во всех трёх локалях (`src/locales/{ru,kz,en}`); строки в
+  JSX не захардкожены. Ключ i18next казахского языка — `kz`, в URL, `lang` и `hreflang` — `kk`.
+- Неутверждённый перевод не публикуется как утверждённый.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### IV. Доступность, адаптивность, SEO и Human Civic
+
+- Интерфейс соответствует WCAG: проверки axe без нарушений, доступные имена начинаются с видимой
+  подписи (WCAG 2.5.3), один H1 на странице, работа с клавиатуры.
+- Страницы адаптивны на мобильных, планшетных и настольных ширинах.
+- SEO: self-canonical на `https://opengov.kz`, взаимные `hreflang` ru/kk/en и `x-default` для
+  индексируемых URL; уникальные title и description на каждом языке; неизвестные пути отдают
+  HTTP 404.
+- Визуальные решения следуют дизайн-системе Human Civic v1.1 и палитре OpenGov.kz. Сторонние
+  шрифты, фотографии, CDN и ассеты Skills не подключаются без решения PO.
+
+### V. Проверяемый результат (NON-NEGOTIABLE)
+
+- Изменение считается готовым только после применимых проверок: `npm run lint`,
+  `npm run check:routes`, `npm run build`, локальный Playwright (smoke или полная регрессия по
+  impact). Неприменимую проверку отмечают N/A с причиной.
+- Проверки и тесты не ослабляются, не отключаются и не подгоняются ради прохождения. Утверждённые
+  тексты в тестах меняются только вместе с утверждённым SSOT.
+- Failed или Not Verified обязательной проверки блокирует merge и закрытие Issue.
+- Deployment `READY` не означает функциональную приёмку; результат на Staging проверяется отдельно.
+
+### VI. Безопасность и защита публикации
+
+- Перед каждым push выполняется `node scripts/check-publish.mjs`; push допустим только при exit 0.
+- В Git не попадают секреты, `.env`, локальные настройки, evidence, worktrees, копии и ассеты Taste
+  Skill.
+- Taste Skill используется только через проектный guard (Issue #70) и по его правилам в
+  `CLAUDE.md`. Guard, hooks, sandbox, permissions и проверки не обходятся и не ослабляются; их
+  изменение требует решения PO.
+- Адресные STOP, ограничения и принятые риски конкретных Issues действуют до прямого решения PO.
+
+### VII. Минимальное обратимое изменение
+
+- Каждое изменение ограничено своей Issue и спецификацией; посторонний рефакторинг, ретроспективные
+  спецификации существующей системы и переписывание работающего кода не выполняются.
+- Предпочтение — простому, обратимому решению в существующей архитектуре. Отступление от принципа
+  обосновывается в разделе Complexity Tracking плана.
+
+## Окружения и выпуск
+
+- **Local** — разработка и обязательный Playwright gate (`npm run preview` повторяет routing
+  Vercel).
+- **Preview** — автоматическая сборка Vercel каждой опубликованной ветки.
+- **Staging** — https://www-opengov-kz.vercel.app/, автоматически обновляется после merge в `main`.
+- **Production** — https://opengov.kz. Выпуск туда, а также изменение DNS, production-настроек,
+  секретов и доступов — только по отдельному решению PO.
+- Merge технических изменений без изменения публичного поведения допустим после успешных проверок.
+  Merge изменений, видимых пользователю, — только после приёмки PO конкретного проверенного head.
+
+## Процесс разработки
+
+- Технический backlog и журнал исполнения — GitHub Issues. Работа по Issue N ведётся в ветке
+  `ISSUE-N` и worktree `.worktrees/ISSUE-N`; каждый commit содержит маркер `#ISSUE-N`.
+- Новая или существенно меняемая функциональность проходит Spec Kit SDD: specify → (clarify) →
+  plan → tasks → analyze → implement → converge. Небольшие исправления — облегчённым процессом:
+  Issue с проверяемыми AC.
+- Спецификации хранятся в `specs/` и ссылаются на Issue и утверждённые источники Notion, не копируя
+  их целиком. `tasks.md` не превращается автоматически в отдельные Issues.
+- Продуктовые вопросы и конфликты источников решает PO; агент не меняет продуктовый смысл
+  самостоятельно.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Constitution — устойчивые принципы. При конфликте действуют решения PO и утверждённые
+  требования Notion, затем Constitution, затем `CLAUDE.md` и проектные Skills; конфликт
+  устраняется синхронизацией источников, а не молчаливым выбором.
+- Изменение или удаление принципа (MAJOR) и добавление принципа или раздела (MINOR) требуют
+  решения PO; уточнения формулировок без изменения смысла (PATCH) вносятся в рамках Issue с
+  указанием в её отчёте.
+- Версии — семантические, MAJOR.MINOR.PATCH; дата изменения — ISO.
+- Каждый план содержит Constitution Check; `/speckit-analyze` считает конфликт с принципом
+  критичным. Нарушение исправляется в спецификации, плане или задачах либо выносится на решение PO.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20
