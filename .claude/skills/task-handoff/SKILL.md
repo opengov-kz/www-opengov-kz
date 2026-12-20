@@ -1,34 +1,34 @@
 ---
 name: task-handoff
-description: Use when a task for OpenGov.kz is handed to Claude Code (from ChatGPT, PO or chat) together with input files, screenshots or binaries, or when asked to prepare the Issue and Evidence/Issue-N folder for a task. Finds or creates the GitHub Issue and the Google Drive Evidence/Issue-N folder without duplicates, uploads inputs, writes a SHA-256 manifest, reads everything back and reports Handoff Ready or Handoff Blocked in the Issue.
+description: Use when a task for OpenGov.kz is handed to Claude Code (by the PO directly, from ChatGPT or chat) together with input files, screenshots or binaries, or when asked to prepare the Issue and Evidence/Issue-N folder for a task. Finds or creates the GitHub Issue and the Google Drive Evidence/Issue-N folder without duplicates, uploads inputs, writes a SHA-256 manifest, reads everything back and reports Handoff Ready or Handoff Blocked in the Issue.
 ---
 
 # Task Handoff (OpenGov.kz)
 
-Нормы — [NR-04 v2.3](https://app.notion.com/p/41d341823d5581a597cad2023822c254) §§3, 6, 7.3, 8; при расхождении действует NR-04. Этот skill задаёт только порядок действий и не расширяет полномочия.
+Нормы — [NR-04 v3.0](https://app.notion.com/p/43c341823d5581f58cb1ec2a1648610d) §§2–5 и раздел CLAUDE.md «Порядок работы»; при расхождении действует NR-04. Этот skill задаёт только порядок действий и не расширяет полномочия.
 
 Результат передачи — одно из двух значений в комментарии Issue:
 - `Handoff Ready`: Issue и папка найдены или созданы, все входные файлы загружены, manifest создан, read-back пройден полностью;
 - `Handoff Blocked`: любой шаг не выполнен или не подтверждён. Указать причину и что сохранено локально.
 
-Это значения результата в комментарии, а не статусы Notion или GitHub (NR-04 §13). Без полного read-back `Ready` не объявлять.
+Это значения результата в комментарии, а не статусы Notion или GitHub. Без полного read-back `Ready` не объявлять.
 
 ## 1. Issue
 
-Маршрут задания (Q-OGK-TASK-ROUTING-03=A) определяется по характеру работы и NR-04, а не по тому, указан ли номер Issue.
+Маршрут задания определяется по характеру работы и NR-04 v3.0 §3, а не по тому, указан ли номер Issue.
 
 1. **Read-only проверки.** Прочитать указанную Issue (`gh issue view N --comments`). Если номер не указан и задаче нужна техническая Issue, выполнить Duplicate Check: `gh issue list --state all --search "<ключевые слова>"`, включая закрытые Issues. До выбора маршрута ничего не создавать в GitHub и Drive.
 2. **Маршрут:**
 
 | Маршрут | Когда | Действия |
 |---|---|---|
-| `No Issue` | Работа — разрешённое read-only исследование со сдачей в чате (NR-04 §8). Нет изменений файлов, commit, push, PR, публикаций в Issue или загрузок в Drive | Issue, ветку, worktree, папку Drive и манифест не создавать |
+| `No Issue` | Работа — консультация или read-only исследование со сдачей в чате. Нет изменений файлов, commit, push, PR, публикаций в Issue или загрузок в Drive | Issue, ветку, worktree, папку Drive и манифест не создавать |
 | `Existing Issue` | Нужна техническая Issue, и есть подходящая открытая: номер указан в задании или найден Duplicate Check | Проверить, что Issue открыта и относится к задаче. Если это не так, остановиться и сообщить |
-| `New Issue` | Нужна техническая Issue, подходящей открытой нет | Создавать только при явном разрешении в задании: `gh issue create`, затем read-back через `gh issue view`. Если разрешения нет — результат `New Issue / Blocked`. Сообщить итог Duplicate Check и запросить разрешение. Ничего не создавать |
+| `New Issue` | Нужна техническая Issue, подходящей открытой нет | Создать одну Issue в пределах поручения PO (NR-04 v3.0 §4): `gh issue create`, затем read-back через `gh issue view`. Если поручение PO задачу не покрывает — сообщить итог Duplicate Check и спросить PO |
 
-3. **Вопрос PO** задавать после проверок шага 1 и только при существенной неопределённости (например, несколько подходящих Issues или неясно, нужна ли техническая Issue) либо когда нужно новое разрешение.
+3. **Вопрос PO** задавать напрямую, после проверок шага 1 и только при существенной неопределённости (например, несколько подходящих Issues или неясно, нужна ли техническая Issue) либо когда нужно решение PO.
 
-- Создание Issue не равно Start Gate. Worktree, изменения, commit, push и PR разрешает только отдельный Start Gate PO для этой Issue (NR-04 §6; skill `task-lifecycle`, раздел 1).
+- Дальнейшая работа по Issue — по skill `task-lifecycle`; специальные ограничения Issue (адресные STOP) сохраняются.
 - Разделы 2–6 применяются, только если в задании есть входные файлы или evidence для `Evidence/Issue-N/`. Для задания без файлов папку Drive и манифест не создавать, строку `Handoff-Status` не публиковать.
 - Изменять чужие Issues нельзя.
 
@@ -42,10 +42,10 @@ description: Use when a task for OpenGov.kz is handed to Claude Code (from ChatG
 
 ## 3. Загрузка входных файлов
 
-- Только новые файлы. Перезапись, удаление, переименование существующих файлов и изменение доступа — только по отдельному разрешению PO (NR-04 §6). Если имя занято, изменённый файл загрузить как `<имя>-v<K>.<расш>`, где K — номер новой версии манифеста (раздел 4).
+- Только новые файлы. Перезапись, удаление, переименование существующих файлов и изменение доступа — только по отдельному разрешению PO (NR-04 v3.0 §5). Если имя занято, изменённый файл загрузить как `<имя>-v<K>.<расш>`, где K — номер новой версии манифеста (раздел 4).
 - Загрузка: `create_file` с `disableConversionToGoogleType = true` и точным `contentMimeType`. `base64Content` — ссылка на файл `sha256:<hex>:<абсолютный путь>`. Ссылка работает только для файлов внутри рабочей директории; если она отклонена — передать base64 содержимого. Если не удалось ни то, ни другое — `Handoff Blocked`.
 - Секреты, токены, `.env` и персональные данные не загружать.
-- Предел размера base64-канала не проверен (NR-04 §18, ограничение CM-05). Если файл больше уже успешно проверенных размеров или загрузка не удалась — `Handoff Blocked` и предложить альтернативный канал с read-back. Локальный оригинал не удалять.
+- Предел размера base64-канала не проверен (ограничение CM-05). Если файл больше уже успешно проверенных размеров или загрузка не удалась — `Handoff Blocked` и предложить альтернативный канал с read-back. Локальный оригинал не удалять.
 
 ## 4. Manifest (версионируется, не перезаписывается)
 
@@ -63,7 +63,7 @@ description: Use when a task for OpenGov.kz is handed to Claude Code (from ChatG
   "version": 2,
   "supersedes": "<Drive ID manifest-v1.json>",
   "created": "YYYY-MM-DDThh:mm:ssZ",
-  "baseline": {"repo_sha": "<origin/main SHA, если относится>", "nr04": "v2.3"},
+  "baseline": {"repo_sha": "<origin/main SHA, если относится>", "nr04": "v3.0"},
   "files": [
     {"name": "x.png", "drive_id": "…", "url": "https://drive.google.com/file/d/…/view",
      "mime": "image/png", "size": 12345, "sha256": "<hex>", "critical": true, "source": "откуда получен"}
@@ -100,10 +100,10 @@ Handoff-Manifest: <Drive ID manifest-v<K>.json> v<K> sha256:<64 hex манифе
 Действующим считается **последний** комментарий Issue со строкой `Handoff-Status` **от уполномоченного автора** (раздел 2 skill `task-lifecycle`). Комментарии других авторов игнорируются.
 
 Перед публикацией `Ready` проверить свой логин: `gh api user --jq .login`. Он должен входить в `ALLOWED` (шаг 1 раздела 2 `task-lifecycle`).
-- Если Start Gate логинов не называет или логин не подтверждён — `Ready` не публиковать.
+- Если PO логинов не назвал или логин не подтверждён — `Ready` не публиковать.
 - Сообщить `Handoff Blocked` («полномочия автора не подтверждены») и подготовить минимальный вопрос PO.
 - Комментарий неуполномоченного автора всё равно был бы проигнорирован, поэтому выдавать его за передачу нельзя. Повторная передача отменяет предыдущую, только когда её `Ready`-комментарий опубликован и прошёл read-back. До этого действует прежний `Ready`. Если повторная передача не удалась — опубликовать `Handoff-Status: Blocked`.
 
-Публикация и read-back — процедурой из skill `task-lifecycle`, раздел 5. Если read-back не пройден — передача не состоялась: опубликовать `Handoff-Status: Blocked` с причиной. Если публикация в GitHub недоступна, передать текст пользователю и не утверждать, что комментарий опубликован (CLAUDE.md, п. 7).
+Публикация и read-back — процедурой из skill `task-lifecycle`, раздел 5. Если read-back не пройден — передача не состоялась: опубликовать `Handoff-Status: Blocked` с причиной. Если публикация в GitHub недоступна, передать текст PO и не утверждать, что комментарий опубликован (CLAUDE.md, «Сдача и хранение результатов»).
 
 Пилотные измерения (#34, AC-07): записать в комментарий время от получения задания до `Handoff Ready` и число дополнительных организационных вопросов пользователю.
