@@ -1,0 +1,6 @@
+# GitHub Spec Kit (Issue #77): keep generated files byte-identical to their manifests
+# (.specify/integrations/*.manifest.json) and the bash scripts runnable on Windows checkouts (core.autocrlf).
+# Scoped to Spec Kit paths only, so other files keep their current line endings.
+/.specify/** text eol=lf
+/.claude/skills/speckit-*/** text eol=lf
+/specs/** text eol=lf
