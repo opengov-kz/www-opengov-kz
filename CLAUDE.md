@@ -26,6 +26,7 @@ npm ci                    # install exactly from package-lock.json
 npm run dev               # Vite dev server, http://localhost:5173
 npm run lint              # ESLint (flat config, eslint.config.js)
 npm run check:routes      # vercel.json and src/App.jsx vs src/routing.js (also runs before build)
+npm run check:speckit     # Spec Kit files vs their manifests, events off, one version (read-only)
 npm run build             # client build + SSR prerender of the 27 URLs to dist/
 npm run preview           # serve the build with the Vercel routing and HTTP 404
 npm run test:e2e:smoke    # Playwright smoke (@smoke)
