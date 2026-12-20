@@ -71,6 +71,7 @@ npm run dev       # сервер разработки: http://localhost:5173
 |---|---|
 | `npm run lint` | ESLint |
 | `npm run check:routes` | Сверяет `vercel.json` и `src/App.jsx` с `src/routing.js` |
+| `npm run check:speckit` | Проверяет целостность файлов Spec Kit по манифестам |
 | `npm run build` | Сборка в `dist/`: проверка маршрутов, клиентская и SSR-сборка, prerender 27 адресов, проверка результата |
 | `npm run preview` | Локальный сервер готовой сборки с теми же правилами маршрутизации и HTTP 404, что на Vercel |
 | `npm run test:e2e:smoke` | Быстрый набор Playwright (тесты с меткой `@smoke`) |
@@ -80,28 +81,31 @@ Playwright по умолчанию собирает проект и запуск
 
 `vercel.json` генерируется из `src/routing.js` и вручную не редактируется: `node scripts/check-routes.js --write`.
 
+## Как ведётся разработка
+
+Порядок работы задан регламентом NR-04 v3.0: разработка ведётся по спецификациям (Spec-Driven Development, SDD) с помощью [GitHub Spec Kit](https://github.com/github/spec-kit). Продуктовые цели, существенные требования, приёмку пользовательских результатов и выпуск на основной сайт утверждает Product Owner.
+
+1. **Задача.** Каждое самостоятельное изменение — одна [GitHub Issue](https://github.com/opengov-kz/www-opengov-kz/issues) с проверяемыми критериями приёмки. Issues — единственный технический backlog и журнал выполнения.
+2. **Спецификация.** Новая или существенно меняемая функциональность сначала описывается в `specs/ISSUE-<N>-<название>/`: `spec.md` (что и зачем), `plan.md` (как, в существующей архитектуре), `tasks.md` (шаги). Небольшие исправления и документация обходятся без спецификации.
+3. **Принципы.** Каждая спецификация и план проверяются по Constitution проекта — [`.specify/memory/constitution.md`](.specify/memory/constitution.md): статический сайт на утверждённом стеке, утверждённый контент, три языка, доступность и адаптивность, проверяемый результат, безопасность публикации.
+4. **Реализация и проверки.** Работа идёт в ветке `ISSUE-N`, каждый коммит содержит маркер `#ISSUE-N`. До pull request выполняются lint, проверка маршрутов, сборка и тесты Playwright.
+5. **Pull request и Preview.** Для каждого pull request Vercel собирает Preview. Изменения, видимые посетителям, попадают в `main` только после приёмки Product Owner на Preview; документация и инструменты — после успешных проверок.
+6. **Staging и Production.** После merge сборка `main` автоматически появляется на Staging и проверяется там. На https://opengov.kz она выходит только отдельным решением Product Owner — продвижением (promotion) уже проверенной сборки.
+
+Правила для Claude Code — в [CLAUDE.md](CLAUDE.md).
+
 ## Использование искусственного интеллекта
 
-В разработке участвуют ИИ-инструменты. Продуктовые цели, существенные требования, приёмку пользовательских результатов и выпуск на основной сайт утверждает Product Owner. Порядок работы — регламент NR-04 v3.0 (Spec-Driven Development).
+В разработке участвуют ИИ-инструменты. Их результат принимается только после проверок и ревью, решения о продукте остаются за Product Owner.
 
 - **ChatGPT** — стратегия, предметные исследования, контент и Product Brief. Ревью результатов (BA Review) — по запросу Product Owner.
-- **Claude Code** — самостоятельно ведёт инженерную разработку напрямую с Product Owner: спецификации, план, реализацию, тесты, review, pull request и проверку на Staging.
-- **[GitHub Spec Kit](https://github.com/github/spec-kit)** v1.5.1 — инструментарий Spec-Driven Development для Claude Code. Принципы проекта — в Constitution [`.specify/memory/constitution.md`](.specify/memory/constitution.md), спецификации изменений — в `specs/`, skills — `.claude/skills/speckit-*`.
-- **Taste Skill** ([Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)) — навык Claude Code для проектирования и визуального аудита интерфейса: применяется при проектировании страниц и визуальных блоков, изменении компоновки, улучшении визуальной иерархии и типографики. Его рекомендации не заменяют утверждённые требования, дизайн-систему сайта, доступность, адаптивность, мультиязычность и производительность. Навык не хранится в этом репозитории: используется локально оригинальная неизменённая версия 2.5.1 (коммит `952435f`). Сессия с навыком запускается только через проектный предохранитель `.claude/taste-guard/launch.mjs` (Issue #70): во внешнем терминале, из worktree `.worktrees/ISSUE-N` задачи, если её Start Gate это разрешает. Порядок работы описан в `CLAUDE.md`, раздел «Использование Taste Skill». Навык не входит в сборку сайта, а цвета задаются утверждённой палитрой OpenGov.kz. Происхождение и лицензии — в [`.claude/skills/design-taste-frontend.UPSTREAM.md`](.claude/skills/design-taste-frontend.UPSTREAM.md).
-
-Результат работы ИИ-инструментов принимается только после проверок и ревью.
+- **Claude Code** — самостоятельно ведёт инженерную разработку вместе с Product Owner: спецификации, план, реализацию, тесты, review, pull request и проверку на Staging.
+- **GitHub Spec Kit** v1.5.1 — инструментарий SDD для Claude Code: skills `.claude/skills/speckit-*`, шаблоны и Constitution в `.specify/`.
+- **Taste Skill** ([Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)) — дополнительный навык Claude Code для проектирования и визуального аудита интерфейса. Применяется только по отдельному разрешению Product Owner для конкретной задачи и только через проектный предохранитель (Issue #70). Навык не хранится в репозитории и не входит в сборку сайта; его рекомендации не заменяют утверждённые требования и дизайн-систему. Порядок работы — [`docs/taste-skill.md`](docs/taste-skill.md), происхождение и лицензии — [`.claude/skills/design-taste-frontend.UPSTREAM.md`](.claude/skills/design-taste-frontend.UPSTREAM.md).
 
 ## Участие в развитии проекта
 
-Предложения, замечания и сообщения об ошибках оформляйте в [GitHub Issues](https://github.com/opengov-kz/www-opengov-kz/issues). Изменения кода принимаются через pull request, связанный с Issue. Перед отправкой выполните `npm run lint`, `npm run build` и `npm run test:e2e:smoke`. Перед каждым push запустите `node scripts/check-publish.mjs`: он должен завершиться с кодом 0. Скрипт проверяет, что новые коммиты не содержат копии навыка, его точки подключения, демо, локальных evidence и настроек. CI `publish-check` повторяет эту проверку уже после push.
-
-## Управление разработкой
-
-- [GitHub Issues](https://github.com/opengov-kz/www-opengov-kz/issues) — технический backlog и журнал выполнения задач.
-- Новая функциональность проходит Spec-Driven Development (спецификация → план → задачи → реализация → проверка соответствия); небольшие исправления — Issue с проверяемыми критериями приёмки.
-- Каждая задача выполняется в отдельной ветке `ISSUE-N`; сообщения коммитов содержат маркер `#ISSUE-N`.
-- Изменения попадают в `main` только через pull request после успешных проверок. Изменения, видимые пользователям, — после приёмки Product Owner. Выпуск на https://opengov.kz — отдельное решение Product Owner.
-- Правила для Claude Code — в [CLAUDE.md](CLAUDE.md).
+Предложения, замечания и сообщения об ошибках оформляйте в [GitHub Issues](https://github.com/opengov-kz/www-opengov-kz/issues). Изменения принимаются через pull request, связанный с Issue. Перед отправкой выполните `npm run lint`, `npm run build` и `npm run test:e2e:smoke`, а перед каждым push — `node scripts/check-publish.mjs`. Он должен завершиться с кодом 0: скрипт проверяет, что в новые коммиты не попали копия Taste Skill, локальные evidence и настройки. CI `publish-check` повторяет эту проверку после push.
 
 ## Лицензия
 

@@ -44,7 +44,7 @@ This is a record of the licences stated by the primary sources. It is not a lega
 
 ## Scope in OpenGov.kz
 
-- **What it is.** A third-party Claude Code skill. Rules for using it are in `CLAUDE.md`, section «Использование Taste Skill».
+- **What it is.** A third-party Claude Code skill. Mandatory rules are in `CLAUDE.md`, section «Использование Taste Skill»; the full runbook is `docs/taste-skill.md`.
 - **Scripts and hooks.** They run only in a guard session (below). Facts from Issue #70 (BA-Fix, Impact Review) on the pinned commit:
   - Claude Code gives a skill's hook the folder of the loaded skill as `CLAUDE_PLUGIN_ROOT`, so the hook runs the `gate.mjs` of the copy the skill was loaded from.
   - The scripts take the browser from the standard `CHROME_PATH` when that file exists. Otherwise, without any warning, they start the system Chrome or Edge.
