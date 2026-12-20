@@ -29,10 +29,10 @@ OpenGov.kz не является официальным государствен
 | Окружение | Адрес | Назначение |
 |---|---|---|
 | Основной сайт (рабочий Production) | https://opengov.kz | Основной адрес сайта инициативы. Не обновляется при merge: выпуск — продвижение (promotion) проверенной сборки по отдельному решению Product Owner. |
-| Staging | https://www-opengov-kz.vercel.app/ | Продуктовый Staging на Vercel. Обновляется автоматически после merge в `main`. |
+| Staging | https://www-opengov-kz-git-main-qbs-kz.vercel.app | Продуктовый Staging на Vercel (адрес ветки `main`, #79). Обновляется автоматически после merge в `main`. |
 | Preview | `www-opengov-kz-git-<ветка>-….vercel.app` | Автоматическая сборка Vercel для каждой опубликованной ветки и pull request. |
 
-Vercel технически называет сборку из `main` deployment target `production`, но для проекта это Staging. Автоматическая привязка production-доменов `opengov.kz` и `www.opengov.kz` отключена (#79). Успешный deployment не означает функциональную приёмку.
+Vercel технически называет сборку из `main` deployment target `production`, но для проекта это Staging. Автоматическая привязка production-доменов `opengov.kz`, `www.opengov.kz` и `www-opengov-kz.vercel.app` отключена (#79): прежний адрес Staging `www-opengov-kz.vercel.app` обновляется вместе с Production при promotion. Успешный deployment не означает функциональную приёмку.
 
 ## Поддерживаемые языки
 

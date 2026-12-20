@@ -83,7 +83,9 @@ Constitution сайта OpenGov.kz: устойчивые продуктовые 
 - **Local** — разработка и обязательный Playwright gate (`npm run preview` повторяет routing
   Vercel).
 - **Preview** — автоматическая сборка Vercel каждой опубликованной ветки.
-- **Staging** — https://www-opengov-kz.vercel.app/; сборка `main` создаётся автоматически после merge.
+- **Staging** — https://www-opengov-kz-git-main-qbs-kz.vercel.app (адрес ветки `main`, #79); сборка `main` создаётся и
+  привязывается к нему автоматически после merge. https://www-opengov-kz.vercel.app/ переходит
+  на новую сборку вместе с Production при promotion.
 - **Production** — https://opengov.kz. Merge в `main` Production не меняет: автопривязка
   production-доменов отключена, выпуск — promotion конкретной проверенной сборки. Выпуск, откат,
   включение автопривязки, изменение DNS, доменов, production-настроек, секретов и доступов — только
@@ -115,4 +117,4 @@ Constitution сайта OpenGov.kz: устойчивые продуктовые 
 - Каждый план содержит Constitution Check; `/speckit-analyze` считает конфликт с принципом
   критичным. Нарушение исправляется в спецификации, плане или задачах либо выносится на решение PO.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20
+**Version**: 1.1.1 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20

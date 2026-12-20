@@ -14,7 +14,7 @@ OpenGov.kz is an independent non-profit civic initiative for open government in 
 
 - **Local** — development and the Playwright Test gate (`npm run preview` mirrors the Vercel routing).
 - **Preview** — Vercel builds every pushed branch automatically (deployment target Preview, alias `www-opengov-kz-git-<branch>-….vercel.app`); it does not touch Staging or Production.
-- **Staging** — https://www-opengov-kz.vercel.app/ (approved MVP demonstration URL, DEC-OGK-MVP-URL-01, 2026-11-05). Vercel builds `main` automatically with the technical target `production`; for the project this is Staging, so the merge rules of «Порядок работы» apply.
+- **Staging** — https://www-opengov-kz-git-main-qbs-kz.vercel.app (branch alias of `main`, PO decision of 20.12.2026, #79, option A; replaces the URL of DEC-OGK-MVP-URL-01). Vercel builds `main` automatically after every merge with the technical target `production` and moves only this alias; for the project this is Staging, so the merge rules of «Порядок работы» apply. The former Staging URL https://www-opengov-kz.vercel.app/ is a production domain of the project and moves together with Production on promotion.
 - **Production** — https://opengov.kz (`opengov.kz` 308 → `www.opengov.kz`; also the canonical origin in `src/routing.js`). Both are production domains of the Vercel project, but «Auto-assign Custom Production Domains» is off (#79, PO decision of 20.12.2026): a new `main` build stays *staged* and reaches Production only by promotion of that specific verified deployment, which is a separate PO decision (BRULE-TEST-04).
 
 Deployment status alone (`READY`) does not constitute functional acceptance.
