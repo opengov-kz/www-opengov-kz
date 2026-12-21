@@ -1,0 +1,472 @@
+/* /about (#86, layout approved 21.12.2026). Page-only classes on top of src/ui/page.module.css. */
+
+/* First block: full width, two approved frames chosen by <picture> with the same media query as below (WIDE in
+   aboutProjectPage.jsx). Both frames are always shown whole. Their free part is a plain wall, so the block continues it
+   with its own background colour and a mask hides the edge (the wide frame also has a window and a plant at its top); the text is HTML directly on that wall.
+
+   Default — narrow, square or portrait screens: the portrait frame (962 × 1634) at the full width on the bottom edge.
+   Wall down to y 838 (the plant), then the scene; .hero_scene reserves y 838–1634 (796/962 of the width) below the text. */
+.hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    --header-h: 79px; /* fallback until useHeaderHeight measures the header (#84: 125px on two rows) */
+    --view: calc(100vh - var(--header-h));
+    min-height: var(--view);
+    overflow: hidden;
+    background: #fdf3e8;
+}
+
+@supports (height: 1svh) {
+    .hero {
+        --view: calc(100svh - var(--header-h));
+    }
+}
+
+@media (max-width: 960px) {
+    .hero {
+        --header-h: 125px;
+    }
+}
+
+.hero_bg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%);
+    mask-image: linear-gradient(to bottom, transparent, #000 10%);
+}
+
+.hero_text {
+    padding: 28px 16px 16px;
+    max-width: 808px;
+}
+
+.hero_text h1 {
+    font-size: clamp(28px, 7.4vw, 44px);
+    line-height: 1.14;
+    margin-bottom: 16px;
+}
+
+.hero_text p {
+    font-size: 16px;
+    line-height: 1.55;
+    color: #2b4560;
+}
+
+.hero_scene {
+    flex: none;
+    width: 100%;
+    margin-top: auto;
+    aspect-ratio: 962 / 796;
+}
+
+@media (min-width: 561px) {
+    .hero_text {
+        padding: 44px 24px 24px;
+    }
+
+    .hero_text p {
+        font-size: 18px;
+    }
+}
+
+/* Wide screens: the 2:1 frame (1774 × 887) in the bottom right corner, text on the left. --img-h is the frame height:
+   never above the first screen, and limited by the width so that the text keeps its column. Scene in frame pixels: table
+   from x 430 (y > 735), sleeve of the first participant from x 520 (y > 480), his head from x 800 (y > 260), board from
+   x 866. Paragraphs end before x 575 and the heading, which is higher, before x 780: 1.352 and 1.121 of the frame height
+   from the right edge. The block fills the first screen while the wall above the frame stays under 22 % of its height. */
+@media (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+    .hero {
+        --img-h: clamp(360px, var(--view), min(47vw, (100vw - 400px) * .7));
+        --hero-h: max(var(--img-h), min(var(--view), var(--img-h) * 1.22));
+        --side: max(24px, 3.5vw);
+        min-height: var(--hero-h);
+        background: #fbede3;
+    }
+
+    .hero_bg {
+        width: auto;
+        height: var(--img-h);
+        --fade: min((var(--hero-h) - var(--img-h)) * 8, 60px); /* no gap, no fade: the window then meets the header */
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade)), linear-gradient(to right, transparent, #000 14%);
+        -webkit-mask-composite: source-in;
+        mask-image: linear-gradient(to bottom, transparent, #000 var(--fade)), linear-gradient(to right, transparent, #000 14%);
+        mask-composite: intersect;
+    }
+
+    .hero_text {
+        max-width: none;
+        padding: clamp(24px, var(--hero-h) * .08, 88px) 0 24px var(--side);
+    }
+
+    .hero_text h1 {
+        max-width: min(720px, 100vw - var(--img-h) * 1.121 - var(--side) - 24px);
+        margin-bottom: clamp(16px, 2.6vh, 28px);
+        font-size: clamp(30px, min(2.9vw, 7vh), 54px);
+    }
+
+    .hero_text p {
+        max-width: min(600px, 100vw - var(--img-h) * 1.352 - var(--side) - 24px);
+        font-size: clamp(16px, min(1.2vw, 3vh), 21px);
+    }
+
+    .hero_scene {
+        display: none;
+    }
+}
+
+/* Shared by the blocks below. Balanced lines leave no single word on the last line of a heading. */
+.hero h1,
+.why h2,
+.join h2 {
+    text-wrap: balance;
+}
+
+.img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+}
+
+.section_lead {
+    max-width: 720px;
+    font-size: 18px;
+    color: #38526c;
+}
+
+.why > *,
+.mission > *,
+.goals > *,
+.areas > *,
+.steps > *,
+.principles > *,
+.growth > * {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+/* Why the initiative is needed: text left, illustration right. */
+.why {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+}
+
+.why p {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--og-text);
+}
+
+/* Mission and vision: two equal statements, typography only. */
+.mission {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 60px;
+    margin-top: 28px;
+}
+
+.mission p {
+    font-size: 21px;
+    line-height: 1.55;
+}
+
+/* Goals: three equal columns without cards. */
+.goals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin-top: 28px;
+}
+
+.goal h3 {
+    margin: 20px 0 10px;
+}
+
+.goal p {
+    color: var(--og-text);
+}
+
+/* Areas of work: six illustrated cards, two in a row. */
+.areas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 28px;
+}
+
+.area {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--og-line);
+    border-radius: 16px;
+}
+
+.area_img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.area_text {
+    padding: 24px 26px 28px;
+}
+
+.area_text p {
+    color: var(--og-text);
+}
+
+/* How we work: numbered circles joined by a line. Default — vertical, one row from 1100 px. */
+.steps {
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 18px;
+    padding-bottom: 28px;
+}
+
+.step:last-child {
+    padding-bottom: 0;
+}
+
+.num {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--og-blue);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.step h3 {
+    margin: 0 0 6px;
+    padding-top: 8px;
+}
+
+.step p {
+    grid-column: 2;
+    max-width: 78ch;
+    color: var(--og-text);
+}
+
+.step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 21px;
+    top: 52px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--og-blue);
+}
+
+@media (min-width: 1100px) {
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-rows: auto auto 1fr;
+        column-gap: 18px;
+    }
+
+    /* The three rows are shared, so titles of different length keep the descriptions on one line. */
+    .step {
+        grid-row: span 3;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: subgrid;
+        padding-bottom: 0;
+    }
+
+    .step h3 {
+        margin: 0 0 8px;
+        padding-top: 16px;
+        font-size: 18px;
+    }
+
+    .step p {
+        grid-column: 1;
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
+    .step:not(:last-child)::before {
+        left: 52px;
+        right: -10px;
+        top: 21px;
+        bottom: auto;
+        width: auto;
+        height: 2px;
+    }
+}
+
+/* Principles: two text columns, no cards. */
+.principles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 60px;
+    margin-top: 28px;
+}
+
+.principles h3 {
+    margin-bottom: 6px;
+}
+
+.principles p {
+    color: var(--og-text);
+}
+
+/* Developing the initiative: four directions joined by arrows. No numbers, dates or marks of completion: it is neither a
+   schedule nor a report. Default — vertical, arrows down; one row from 1000 px. */
+.growth {
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.direction {
+    position: relative;
+}
+
+.direction h3 {
+    font-size: 23px;
+    line-height: 1.25;
+    margin-bottom: 8px;
+}
+
+.direction p {
+    max-width: 78ch;
+    color: var(--og-text);
+}
+
+.direction:not(:last-child) {
+    padding-bottom: 64px;
+}
+
+.direction:not(:last-child)::before,
+.direction:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    bottom: 18px;
+    width: 2px;
+    height: 30px;
+    background: var(--og-teal);
+}
+
+.direction:not(:last-child)::after {
+    left: 6px;
+    bottom: 19px;
+    width: 10px;
+    height: 10px;
+    background: none;
+    border: solid var(--og-teal);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    box-sizing: border-box;
+}
+
+@media (min-width: 1000px) {
+    .growth {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        column-gap: 28px;
+    }
+
+    .direction,
+    .direction:not(:last-child) {
+        display: grid;
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+        padding: 30px 0 0;
+    }
+
+    .direction h3 {
+        font-size: 21px;
+    }
+
+    .direction:not(:last-child)::before {
+        left: 0;
+        right: -16px;
+        top: 6px;
+        bottom: auto;
+        width: auto;
+        height: 2px;
+    }
+
+    .direction:not(:last-child)::after {
+        left: auto;
+        right: -16px;
+        top: 2px;
+        bottom: auto;
+        transform: rotate(-45deg);
+    }
+}
+
+/* Shared task: full-width accent, one button. Three classes outweigh the alternating section background. */
+section.join.join:last-of-type {
+    background: #dcecf8;
+    text-align: center;
+}
+
+.join h2 {
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.join p {
+    max-width: 720px;
+    margin: 0 auto 28px;
+    font-size: 18px;
+}
+
+@media (max-width: 800px) {
+    .why,
+    .mission,
+    .goals,
+    .areas,
+    .principles {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .why,
+    .mission,
+    .goals {
+        gap: 32px;
+    }
+
+    .principles {
+        gap: 24px;
+    }
+
+    .mission p {
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 560px) {
+    .area_text {
+        padding: 20px;
+    }
+
+    .why p {
+        font-size: 16px;
+    }
+}

@@ -1,6 +1,7 @@
 // Approved H1 + SEO per MVP route and locale, copied by hand from the Notion SSOT (not read from the app's
 // locale JSON, so a drift in either place fails AC-IMP-03). "OpenGov.kz" is plain text, never a Notion auto-link.
-// Sources: / /community /about — RU master 06.11.2026 + ED-03 SEO, KK/EN masters (Q-OGK-ED-05-05=A);
+// /about (#86) — H1 and SEO from «О проекте /about — мастер-текст RU, KK, EN и компоновка» (21.12.2026).
+// Sources: / /community — RU master 06.11.2026 + ED-03 SEO, KK/EN masters (Q-OGK-ED-05-05=A);
 // /open-government — RU master text, KK and EN Approved 30.11.2026 incl. SEO (#52);
 // /tools/* — ED-TOOLS-05 RU, ED-TOOLS KK/EN and ED-TOOLS SEO (Approved 05.11.2026);
 // /implementation (#54) — H1 from the Notion page «В Казахстане — мастер-текст RU, KK, EN и компоновка» (01.12.2026);
@@ -129,19 +130,19 @@ export const APPROVED = {
   },
   '/about': {
     ru: {
-      h1: 'Чтобы людям было проще участвовать в делах государства',
-      title: 'О проекте OpenGov.kz — независимая гражданская инициатива',
-      description: 'Узнайте, зачем развивается OpenGov.kz, что инициатива делает сейчас и какие направления исследований, сотрудничества и сервисов планирует развивать.',
+      h1: 'Вместе развиваем открытое правительство в Казахстане',
+      title: 'О проекте OpenGov.kz — открытое правительство в Казахстане',
+      description: 'OpenGov.kz — независимая гражданская инициатива в Казахстане. Наша миссия, цели и планы по развитию прозрачности, подотчётности и участия граждан.',
     },
     kz: {
-      h1: 'Адамдардың мемлекет ісіне қатысуын жеңілдету үшін',
-      title: 'OpenGov.kz туралы — тәуелсіз азаматтық бастама',
-      description: 'OpenGov.kz бастамасының мақсаты, қазіргі жұмысы және ашық үкімет, зерттеулер мен ынтымақтастық бойынша болашақ жоспарлары туралы біліңіз.',
+      h1: 'Қазақстанда ашық үкіметті бірге дамытамыз',
+      title: 'OpenGov.kz туралы — Қазақстандағы ашық үкімет',
+      description: 'OpenGov.kz — Қазақстандағы тәуелсіз азаматтық бастама. Миссиямыз бен мақсатымыз — ашықтықты, есеп берушілікті және азаматтардың қатысуын дамыту.',
     },
     en: {
-      h1: 'Making it easier for people to participate in public affairs',
-      title: 'About OpenGov.kz — Independent Civic Initiative',
-      description: 'Learn why OpenGov.kz exists, what the initiative is working on now and its plans for research, collaboration and public-interest services.',
+      h1: 'Developing open government in Kazakhstan together',
+      title: 'About OpenGov.kz — Open Government in Kazakhstan',
+      description: 'OpenGov.kz is an independent civic initiative in Kazakhstan. Explore our mission, goals and plans for transparency, accountability and citizen participation.',
     },
   },
 };
