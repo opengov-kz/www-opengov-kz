@@ -1,4 +1,4 @@
-// Issue #38: local Human Civic prototype. HC-IMP-01…06 browser checks: opt-in hero images on /, /community, /about,
+// Issue #38: local Human Civic prototype. HC-IMP-01…06 browser checks: opt-in hero image on /,
 // join in the home `participate` section, natural aspect ratio without crop, 800px single column, 560px mobile
 // composition, decorative alt, no horizontal overflow, H1 + primary CTA in the 390×844 first screen.
 import { expect, test } from '@playwright/test';
@@ -6,12 +6,9 @@ import { LOCALES, localizedUrl, mainPageText, note, overflow, setLocale } from '
 
 const WIDTHS = [1440, 1024, 801, 800, 799, 768, 561, 560, 559, 390, 375, 320];
 // #56/#58: /community has its own first screen (full-screen adaptive background, community.spec.js), not this hero.
-const TARGETS = { '/': 'hero-home-desktop', '/about': 'hero-about' };
+// #86: the same for /about (about.spec.js).
+const TARGETS = { '/': 'hero-home-desktop' };
 const desktopOnly = (testInfo) => test.skip(testInfo.project.name !== 'desktop-1440', 'viewport matrix runs once, in desktop project');
-
-// Expected composition: community/about switch to their own mobile files at <=560px (F-06=B); home has one.
-const expectedFile = (route, width) =>
-  route === '/' ? 'hero-home-desktop' : `${TARGETS[route]}-${width <= 560 ? 'mobile' : 'desktop'}`;
 
 async function measure(img) {
   await img.scrollIntoViewIfNeeded();
@@ -50,7 +47,7 @@ test.describe('@human-civic #38', () => {
           const img = hero.locator('img');
           await expect(img, `${label}: one hero illustration`).toHaveCount(1);
           const m = await measure(img);
-          expect.soft(m.src, `${label}: currentSrc composition`).toContain(`/illustrations/${expectedFile(route, width)}-`);
+          expect.soft(m.src, `${label}: currentSrc composition`).toContain(`/illustrations/${TARGETS[route]}-`);
           expectUncropped(m, width, label);
           expect.soft(m.alt, `${label}: decorative alt`).toBe('');
           expect.soft(m.attrW && m.attrH, `${label}: width/height attributes reserve space`).toBeTruthy();
@@ -58,11 +55,7 @@ test.describe('@human-civic #38', () => {
           const lh = await page.locator('main h1').evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
           const lines = Math.round(h1.height / lh);
           const cols = await hero.locator(':scope > div').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').map(parseFloat));
-          if (route !== '/') {
-            // #42 (Q-OGK-HC-V2-DEC-01=A, Q-INT-01=A): /community and /about replace grid B with the A2L-S panorama
-            // on every width; the exact A2L-S geometry is checked in a2ls.spec.js. Grid B below stays for / only.
-            expect.soft(m.top, `${label}: panorama after the H1/lead row`).toBeGreaterThan(h1.y + h1.height);
-          } else if (width > 800) {
+          if (width > 800) {
             // Q-OGK-HC-GRID-38=A: grid B 1.15fr / 0.85fr (minus the 30px gap) on the home Human Civic hero.
             expect.soft(cols.length, `${label}: two columns`).toBe(2);
             expect.soft(Math.abs(cols[0] / cols[1] - 1.15 / 0.85), `${label}: grid B ratio`).toBeLessThan(0.01);

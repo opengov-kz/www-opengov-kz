@@ -1,44 +1,185 @@
 {
-    "seoTitle": "About OpenGov.kz — Independent Civic Initiative",
-    "seoDescription": "Learn why OpenGov.kz exists, what the initiative is working on now and its plans for research, collaboration and public-interest services.",
+    "seoTitle": "About OpenGov.kz — Open Government in Kazakhstan",
+    "seoDescription": "OpenGov.kz is an independent civic initiative in Kazakhstan. Explore our mission, goals and plans for transparency, accountability and citizen participation.",
     "hero": {
-        "title": "Making it easier for people to participate in public affairs",
-        "p1": "OpenGov.kz is an independent civic initiative in Kazakhstan.",
-        "p2": "We are developing a website about open government and preparing accessible materials about government data, budgets and the discussion of regulatory decisions. We want learning about these tools to help people ask questions, verify information and propose changes."
+        "title": "Developing open government in Kazakhstan together",
+        "paragraphs": [
+            "OpenGov.kz is an independent civic initiative that seeks to strengthen transparency and accountability in public administration and expand opportunities for citizens to participate in decision-making.",
+            "We want to bring together professionals from different fields, civil society representatives and interested citizens to work together on advancing open government in Kazakhstan."
+        ]
     },
     "why": {
-        "title": "Why we are developing this project",
-        "p1": "Participating in public affairs requires understandable information and the opportunity to receive answers.",
-        "p2": "Where can you find information on budget spending? How can government data be used? Where can you discuss a draft legal act? We are developing a website to help people explore these questions and learn about open government tools."
+        "title": "Why our initiative is needed",
+        "paragraphs": [
+            "Kazakhstan has a legal framework and digital tools for open government. Their existence alone, however, does not guarantee government transparency, accountability or meaningful citizen participation in decision-making.",
+            "Legislation needs to be improved, the quality of open data raised, and digital tools and mechanisms for public participation developed further.",
+            "Lawyers, economists, journalists, IT professionals and people in other fields have knowledge and experience that can help identify existing problems and find ways to address them.",
+            "OpenGov.kz is being developed to bring these efforts together and organize collaborative work on advancing open government in Kazakhstan."
+        ]
     },
-    "now": {
-        "title": "What we are doing now",
-        "p1": "We are developing OpenGov.kz and preparing materials about transparency, accountability and civic participation in Kazakhstan.",
-        "p2": "We explain what the government's open government tools are for and want to bring interested citizens and experts together to discuss practical improvements."
-    },
-    "next": {
-        "title": "What we want to develop next",
+    "mission": {
+        "title": "Mission and vision",
         "items": [
-            "<strong>Research</strong> into government portals, open data and mechanisms for civic participation.",
-            "<strong>Legislative proposals</strong> to make government more transparent and accountable.",
-            "<strong>An expert community</strong> for sharing knowledge and working together.",
-            "<strong>Open-source software and services</strong> built on government data.",
-            "<strong>Publications and events</strong> to help more people understand open government."
-        ],
-        "note": "We are also considering establishing a nonprofit organization as a possible future direction for the initiative."
+            {
+                "title": "Our mission",
+                "text": "To bring together the knowledge, experience and efforts of civil society to strengthen transparency and accountability in public administration and citizen participation in decision-making."
+            },
+            {
+                "title": "Our vision",
+                "text": "A Kazakhstan where government bodies are open to the public, decisions take public interests into account, and citizens have meaningful opportunities to participate in governing the country."
+            }
+        ]
+    },
+    "goals": {
+        "title": "Our goals",
+        "items": [
+            {
+                "title": "Transparency",
+                "text": "To help ensure that information about the work of government bodies, the decisions they make, the use of budget funds and the results of their work is accessible, complete, reliable and understandable to the public."
+            },
+            {
+                "title": "Accountability",
+                "text": "To support the development of mechanisms that allow the public to evaluate the work of government bodies, monitor the use of public resources and obtain reasoned answers to questions of public concern."
+            },
+            {
+                "title": "Citizen participation",
+                "text": "To support the development of mechanisms that enable citizens to take part in discussing government decisions, formulating proposals and evaluating the results of their implementation."
+            }
+        ]
+    },
+    "areas": {
+        "title": "Areas of work",
+        "items": [
+            {
+                "title": "Research and analysis",
+                "paragraphs": [
+                    "Study the state of open government in Kazakhstan and analyze legislation, government information systems, open data, international experience and public participation practices.",
+                    "Identify existing problems and develop evidence-informed proposals to address them."
+                ]
+            },
+            {
+                "title": "Improving legislation",
+                "paragraphs": [
+                    "Analyze current legislation and its application in practice. Develop and discuss proposals to improve the legal framework for transparency and accountability in public administration and citizen participation."
+                ]
+            },
+            {
+                "title": "Open data and digital technologies",
+                "paragraphs": [
+                    "Help improve the quality, accessibility and practical usability of open government data.",
+                    "Develop open-source software and digital services that help citizens, researchers and organizations make use of government information."
+                ]
+            },
+            {
+                "title": "Developing an expert community",
+                "paragraphs": [
+                    "Bring together professionals from different fields, representatives of civil society organizations and proactive citizens to share knowledge, conduct research and work together on projects of public importance."
+                ]
+            },
+            {
+                "title": "Education and promoting open government",
+                "paragraphs": [
+                    "Spread knowledge of open government principles, existing transparency mechanisms and opportunities for citizen participation.",
+                    "Develop information resources, prepare publications and educational materials, and organize discussions and events."
+                ]
+            },
+            {
+                "title": "Institutional development of the initiative",
+                "paragraphs": [
+                    "Build the organizational foundations for sustained, long-term work on open government and develop cooperation with civil society organizations, professional communities and other stakeholders.",
+                    "One planned direction is to establish an independent nonprofit organization."
+                ]
+            }
+        ]
+    },
+    "process": {
+        "title": "How we work",
+        "lead": "We want to structure our work on issues of public importance in several stages.",
+        "items": [
+            {
+                "title": "Identify problems",
+                "text": "Explore the difficulties citizens, professionals and organizations encounter when accessing government information and participating in decision-making."
+            },
+            {
+                "title": "Research",
+                "text": "Analyze legislation, open data, documents, international experience and existing practices. Identify the causes of problems."
+            },
+            {
+                "title": "Discuss",
+                "text": "Engage professionals from different fields and interested participants. Consider different perspectives and potential solutions."
+            },
+            {
+                "title": "Develop solutions",
+                "text": "Prepare proposals for improving legislation, government information resources and mechanisms for public participation. Develop our own digital tools."
+            },
+            {
+                "title": "Support implementation",
+                "text": "Present the proposals we have prepared, engage with stakeholders and help put solutions into practice."
+            },
+            {
+                "title": "Evaluate results",
+                "text": "Analyze changes and their impact on the original problem. Refine and expand proposed solutions where necessary."
+            }
+        ]
     },
     "principles": {
         "title": "Our principles",
         "items": [
-            { "title": "Independence", "text": "OpenGov.kz is a civic initiative. This website is not an official government resource." },
-            { "title": "Verifiability", "text": "We cite sources and distinguish facts from assessments and proposals." },
-            { "title": "Clarity about results", "text": "We distinguish plans, work in progress and completed results." },
-            { "title": "Plain language", "text": "We explain terms and show how each topic relates to people's needs." }
+            {
+                "title": "Independence",
+                "text": "OpenGov.kz is an independent civic initiative. This website is not an official government resource."
+            },
+            {
+                "title": "Openness",
+                "text": "We strive to make the results of our work, research, sources of information and proposals accessible to the public."
+            },
+            {
+                "title": "Objectivity and reliability",
+                "text": "We base our conclusions on verifiable data, documents and research. We distinguish facts from assessments, hypotheses and proposals."
+            },
+            {
+                "title": "Acting within the law",
+                "text": "We act within the legal framework of the Republic of Kazakhstan and use legal mechanisms to protect public interests and advance change."
+            },
+            {
+                "title": "Constructiveness",
+                "text": "We go beyond identifying problems. We seek to understand their causes, develop well-founded proposals and find practical solutions."
+            },
+            {
+                "title": "Cooperation",
+                "text": "We are open to working with citizens, experts, civil society organizations, government bodies and other stakeholders."
+            },
+            {
+                "title": "Public benefit",
+                "text": "We focus our activities on public interests, the development of civil society and improving the quality of public administration."
+            }
         ]
     },
-    "collaborate": {
-        "title": "Suggest a collaboration",
-        "text": "Would you like to suggest a topic, share experience or discuss working together? Tell us which issue interests you and what you propose.",
-        "cta": "Ways to participate"
+    "growth": {
+        "title": "Developing the initiative",
+        "lead": "OpenGov.kz is a long-term civic initiative that we want to develop step by step.",
+        "items": [
+            {
+                "title": "Information platform",
+                "text": "Develop the OpenGov.kz website as a source of knowledge about open government and a platform for presenting initiatives, research and projects."
+            },
+            {
+                "title": "Expert community",
+                "text": "Bring together professionals from different fields, form working groups and foster professional cooperation."
+            },
+            {
+                "title": "Research and project work",
+                "text": "Organize collaborative work on specific issues of public importance, prepare proposals and develop digital solutions."
+            },
+            {
+                "title": "Nonprofit organization",
+                "text": "Establish an independent nonprofit organization to support sustained, long-term work, develop partnerships and attract the necessary resources."
+            }
+        ]
+    },
+    "join": {
+        "title": "Open government is our shared responsibility",
+        "text": "Everyone can contribute to advancing open government in Kazakhstan. Your knowledge, professional experience, ideas and proposals can help make government more transparent, accountable and open to the public.",
+        "cta": "Join the community"
     }
 }
