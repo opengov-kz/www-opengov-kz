@@ -54,7 +54,7 @@ function AboutProjectPage() {
                         <source
                             media={WIDE}
                             srcSet={`${DIR}-hero-desktop-1200w.webp 1200w, ${DIR}-hero-desktop-1774w.webp 1774w`}
-                            sizes="94vw"
+                            sizes="min(94vw, 200vh - 158px)"
                             width={1774}
                             height={887}
                         />

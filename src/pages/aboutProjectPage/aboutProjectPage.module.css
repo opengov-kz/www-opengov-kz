@@ -2,7 +2,7 @@
 
 /* First block: full width, two approved frames chosen by <picture> with the same media query as below (WIDE in
    aboutProjectPage.jsx). Both frames are always shown whole. Their free part is a plain wall, so the block continues it
-   with its own background colour and a mask hides the edge; the text is HTML directly on that wall.
+   with its own background colour and a mask hides the edge (the wide frame also has a window and a plant at its top); the text is HTML directly on that wall.
 
    Default — narrow, square or portrait screens: the portrait frame (962 × 1634) at the full width on the bottom edge.
    Wall down to y 838 (the plant), then the scene; .hero_scene reserves y 838–1634 (796/962 of the width) below the text. */
@@ -12,10 +12,16 @@
     display: flex;
     flex-direction: column;
     --header-h: 79px; /* fallback until useHeaderHeight measures the header (#84: 125px on two rows) */
-    min-height: calc(100vh - var(--header-h));
-    min-height: calc(100svh - var(--header-h));
+    --view: calc(100vh - var(--header-h));
+    min-height: var(--view);
     overflow: hidden;
     background: #fdf3e8;
+}
+
+@supports (height: 1svh) {
+    .hero {
+        --view: calc(100svh - var(--header-h));
+    }
 }
 
 @media (max-width: 960px) {
@@ -78,7 +84,6 @@
    from the right edge. The block fills the first screen while the wall above the frame stays under 22 % of its height. */
 @media (min-width: 1000px) and (min-aspect-ratio: 6/5) {
     .hero {
-        --view: calc(100vh - var(--header-h));
         --img-h: clamp(360px, var(--view), min(47vw, (100vw - 400px) * .7));
         --hero-h: max(var(--img-h), min(var(--view), var(--img-h) * 1.22));
         --side: max(24px, 3.5vw);
@@ -86,16 +91,10 @@
         background: #fbede3;
     }
 
-    @supports (height: 1svh) {
-        .hero {
-            --view: calc(100svh - var(--header-h));
-        }
-    }
-
     .hero_bg {
         width: auto;
         height: var(--img-h);
-        --fade: min(var(--hero-h) - var(--img-h), 60px);
+        --fade: min((var(--hero-h) - var(--img-h)) * 8, 60px); /* no gap, no fade: the window then meets the header */
         -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade)), linear-gradient(to right, transparent, #000 14%);
         -webkit-mask-composite: source-in;
         mask-image: linear-gradient(to bottom, transparent, #000 var(--fade)), linear-gradient(to right, transparent, #000 14%);
