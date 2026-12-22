@@ -1,7 +1,9 @@
 // Approved H1 + SEO per MVP route and locale, copied by hand from the Notion SSOT (not read from the app's
 // locale JSON, so a drift in either place fails AC-IMP-03). "OpenGov.kz" is plain text, never a Notion auto-link.
 // /about (#86) — H1 and SEO from «О проекте /about — мастер-текст RU, KK, EN и компоновка» (21.12.2026).
-// Sources: / /community — RU master 06.11.2026 + ED-03 SEO, KK/EN masters (Q-OGK-ED-05-05=A);
+// / (#88) — H1 from «Главная / — RU Master», редакция 22.12.2026; SEO description approved by PO 22.12.2026
+// (specs/ISSUE-88-home-hero/spec.md, Clarifications), title unchanged.
+// Sources: /community — RU master 06.11.2026 + ED-03 SEO, KK/EN masters (Q-OGK-ED-05-05=A);
 // /open-government — RU master text, KK and EN Approved 30.11.2026 incl. SEO (#52);
 // /tools/* — ED-TOOLS-05 RU, ED-TOOLS KK/EN and ED-TOOLS SEO (Approved 05.11.2026);
 // /implementation (#54) — H1 from the Notion page «В Казахстане — мастер-текст RU, KK, EN и компоновка» (01.12.2026);
@@ -13,17 +15,17 @@ export const APPROVED = {
     ru: {
       h1: 'Открытое правительство в Казахстане',
       title: 'Открытое правительство в Казахстане — OpenGov.kz',
-      description: 'Независимая гражданская инициатива OpenGov.kz об открытом правительстве в Казахстане: открытые данные, государственные бюджеты и участие граждан.',
+      description: 'Независимая гражданская инициатива OpenGov.kz: как принимаются государственные решения в Казахстане, как оценивать их результаты и участвовать в управлении страной.',
     },
     kz: {
       h1: 'Қазақстандағы ашық үкімет',
       title: 'Қазақстандағы ашық үкімет — OpenGov.kz',
-      description: 'OpenGov.kz — тәуелсіз азаматтық бастама. Қазақстандағы ашық үкімет: ашық деректер, мемлекеттік бюджеттер және азаматтардың қатысуы.',
+      description: 'OpenGov.kz тәуелсіз азаматтық бастамасы: Қазақстанда мемлекеттік шешімдер қалай қабылданады, олардың нәтижелерін қалай бағалауға және елді басқаруға қалай қатысуға болады.',
     },
     en: {
       h1: 'Open Government in Kazakhstan',
       title: 'Open Government in Kazakhstan — OpenGov.kz',
-      description: 'OpenGov.kz is an independent civic initiative about open government in Kazakhstan: open data, public budgets and civic participation.',
+      description: 'OpenGov.kz is an independent civic initiative: how government decisions are made in Kazakhstan, how to assess their outcomes and take part in governing the country.',
     },
   },
   '/open-government': {

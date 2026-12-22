@@ -1,40 +1,11 @@
 {
     "seoTitle": "Open Government in Kazakhstan — OpenGov.kz",
-    "seoDescription": "OpenGov.kz is an independent civic initiative about open government in Kazakhstan: open data, public budgets and civic participation.",
+    "seoDescription": "OpenGov.kz is an independent civic initiative: how government decisions are made in Kazakhstan, how to assess their outcomes and take part in governing the country.",
     "hero": {
         "title": "Open Government in Kazakhstan",
-        "questions": "How can you find out what the government spends money on? Where can you find open data? How can you propose changes to a draft legal act?",
-        "intro": "OpenGov.kz is an independent civic initiative. We are developing a website about open government in Kazakhstan and preparing materials to help people understand transparency and civic participation tools.",
-        "ctaPrimary": "Learn about open government",
-        "ctaSecondary": "Get involved"
-    },
-    "principles": {
-        "title": "Three principles of open government",
-        "items": [
-            { "title": "Transparency", "text": "The government discloses information about its decisions, spending and performance. People can find, understand and verify this information." },
-            { "title": "Accountability", "text": "Public authorities explain their decisions and are answerable for their consequences. Citizens can ask questions and seek reasoned answers." },
-            { "title": "Civic participation", "text": "People can propose solutions and take part in discussions. Public authorities consider proposals and explain what was taken into account and why." }
-        ]
-    },
-    "tools": {
-        "title": "Open government tools",
-        "intro": "You can start by exploring three government portals in Kazakhstan.",
-        "items": [
-            { "title": "Open Data", "text": "Government datasets for research, analysis and building services." },
-            { "title": "Open Budgets", "text": "Budget information for understanding and discussing public spending." },
-            { "title": "Open Legal Acts", "text": "Draft legal acts available for review and public discussion." }
-        ],
-        "cta": "Explore the tools"
-    },
-    "participate": {
-        "title": "Suggest a topic or help make sense of an issue",
-        "p1": "Interested in public spending, working with data or studying legislation? We want to bring citizens and experts together to discuss practical improvements.",
-        "p2": "You can suggest a question for analysis, share your experience or discuss working together.",
-        "cta": "Ways to participate"
-    },
-    "about": {
-        "title": "About the initiative",
-        "text": "We are currently developing the website and preparing accessible materials about open government. An expert community, collaborative research and public-interest services are areas for future development.",
-        "cta": "More about OpenGov.kz"
+        "text": "OpenGov.kz is an independent civic initiative. We want every citizen of Kazakhstan to be able to understand how government decisions are made, assess their outcomes, and participate in the governance of the country.",
+        "ctaJoin": "Join the initiative",
+        "ctaOpenGov": "What is open government?",
+        "ctaImplementation": "Implementation in Kazakhstan"
     }
 }

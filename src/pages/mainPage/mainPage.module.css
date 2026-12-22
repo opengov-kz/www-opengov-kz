@@ -1,0 +1,209 @@
+/* Home (#88, specs/ISSUE-88-home-hero, research.md R1–R5). One full-screen Hero on top of src/ui/page.module.css.
+   The frame is always shown whole on the bottom edge. Its free part is sky, so the block continues it with a gradient
+   sampled from the frame edge; the text is HTML on that sky. --header-h comes from useHeaderHeight, --hero-h (the
+   rendered block height) from useBlockHeight; both have fallbacks for the prerendered HTML.
+
+   Default — phones below 600 px: portrait HOME-02 (941 × 1672) at the full width. Sky down to y 950 (first buildings at
+   y 955); .scene reserves y 950–1672 (722/941 of the width) below the text. */
+.hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    --header-h: 79px; /* fallback until useHeaderHeight measures the header (#84: 125px on two rows) */
+    --view: calc(100vh - var(--header-h));
+    --img-h: calc(100vw * 1672 / 941);
+    min-height: var(--view);
+    overflow: hidden;
+    background: linear-gradient(90deg, #def1f7, #daf0f9 20%, #cceafa 40%, #c7e7fc 60%, #bae1fd 80%, #b2dffc);
+}
+
+@supports (height: 1svh) {
+    .hero {
+        --view: calc(100svh - var(--header-h));
+    }
+}
+
+@media (max-width: 960px) {
+    .hero {
+        --header-h: 125px;
+    }
+}
+
+.bg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    /* No gap above the frame, no fade; a gap of 5 px or more fades the top edge over 40 px, eased so that the cut
+       leaves of the panorama dissolve like haze rather than end on a soft band. */
+    --fade: clamp(0px, (var(--hero-h, var(--view)) - var(--img-h)) * 8, 40px);
+    --top-mask: linear-gradient(to bottom, transparent, rgb(0 0 0 / .35) calc(var(--fade) * .45), #000 var(--fade));
+    -webkit-mask-image: var(--top-mask);
+    mask-image: var(--top-mask);
+}
+
+.text {
+    padding: 28px 16px 24px;
+}
+
+.text h1 {
+    max-width: 16ch;
+    margin-bottom: 16px;
+    font-size: clamp(30px, 8vw, 44px);
+    text-wrap: balance;
+}
+
+.text p {
+    max-width: 640px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #2b4560;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.btn {
+    text-align: center;
+    line-height: 1.35;
+}
+
+.scene {
+    flex: none;
+    width: 100%;
+    margin-top: auto;
+    aspect-ratio: 941 / 722;
+}
+
+/* From 600 px, where the wide layout does not apply (tablets, square and portrait screens): panorama HOME-01 at the full
+   width under the text. The text keeps above y 200 of the frame (top of the buildings): .scene reserves y 200–941
+   (741/1672 of the width), and the text stays left of the leaves. The sky above the frame continues its top edge without the leaves in the right corner. */
+@media (min-width: 600px) {
+    .hero {
+        --img-h: calc(100vw * 941 / 1672);
+        background: linear-gradient(90deg, #d3eef7, #d1edf9 13%, #c8e9fa 25%, #b8e1fc 38%, #a9dafd 50%, #9dd5fd 63%, #9dd6fd);
+    }
+
+    /* The leaves in the top right corner of the frame start at x 1290 (77 % of its width): the text keeps left of them. */
+    .text {
+        max-width: 77vw;
+        padding: 44px 32px 24px;
+    }
+
+    .text h1 {
+        max-width: 20ch;
+        font-size: clamp(36px, 5.4vw, 52px);
+    }
+
+    .text p {
+        font-size: 19px;
+    }
+
+    .actions {
+        align-items: flex-start;
+    }
+
+    .info {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .scene {
+        aspect-ratio: 1672 / 741;
+    }
+}
+
+/* Wide screens: the panorama in the bottom right corner, text on the left. --img-h is the frame height: the block height,
+   but not more than leaves a text column of --col: the first opaque detail of the scene (trees fading at mid height,
+   the table) is right of x 594, i.e. 1.16 of the frame height from its right edge. Keep in sync with PANORAMA in
+   mainPage.jsx (the frame) and with the free left part of HOME-01. The block background continues the left edge. */
+@media (min-width: 1100px) and (min-aspect-ratio: 3/2), (min-width: 720px) and (min-aspect-ratio: 2/1) {
+    .hero {
+        --side: max(24px, 3.5vw);
+        --gap: 16px;
+        --col: clamp(400px, 32vw, 560px);
+        --img-h: min(var(--hero-h, var(--view)), (100vw - var(--side) - var(--col) - var(--gap)) / 1.16);
+        justify-content: center;
+        background: linear-gradient(#d3eef8, #dff1f5 20%, #e5f2f1 40%, #e6f3f0 50%, #e3f2f1 75%, #def2f4);
+    }
+
+    .bg {
+        width: auto;
+        height: var(--img-h);
+        -webkit-mask-image: var(--top-mask), linear-gradient(to right, transparent, #000 12%);
+        -webkit-mask-composite: source-in;
+        mask-image: var(--top-mask), linear-gradient(to right, transparent, #000 12%);
+        mask-composite: intersect;
+    }
+
+    .text {
+        box-sizing: content-box;
+        width: min(600px, 100vw - var(--img-h) * 1.16 - var(--side) - var(--gap));
+        padding: clamp(20px, 5vh, 56px) 0 clamp(20px, 5vh, 56px) var(--side);
+    }
+
+    .text h1 {
+        max-width: none;
+        margin-bottom: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(30px, min(3.3vw, 7.4vh), 56px);
+    }
+
+    .text p {
+        max-width: none;
+        font-size: clamp(16px, min(1.3vw, 2.9vh), 20px);
+    }
+
+    /* When the info pair cannot sit side by side, all three buttons take the full width of the group, so the column
+       reads as one group: the filled button first, then the pair (Impeccable critique F1). */
+    .actions {
+        display: grid;
+        grid-template-columns: minmax(0, max-content);
+        gap: 14px;
+        margin-top: clamp(16px, 3.4vh, 32px);
+    }
+
+    .info > * {
+        flex: 1 1 auto;
+    }
+
+    .scene {
+        display: none;
+    }
+}
+
+/* Low landscape screens (phones turned sideways, short windows): the header takes a large part of the height, so the
+   text gets smaller and tighter (critique F7). */
+@media (max-height: 450px) and (min-width: 600px) {
+    .text h1 {
+        font-size: clamp(24px, 7vh, 30px);
+    }
+
+    .text p {
+        font-size: 15px;
+        line-height: 1.45;
+    }
+
+    .text {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .actions {
+        margin-top: 12px;
+    }
+}
