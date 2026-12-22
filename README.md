@@ -98,7 +98,7 @@ Playwright по умолчанию собирает проект и запуск
 
 В разработке участвуют ИИ-инструменты. Их результат принимается только после проверок и ревью, решения о продукте остаются за Product Owner.
 
-- **ChatGPT** — стратегия, предметные исследования, контент и Product Brief. Ревью результатов (BA Review) — по запросу Product Owner.
+- **ChatGPT** — стратегия, предметные исследования, контент и Product Brief по утверждённому шаблону с разделом «Применение навыков». Ревью результатов (BA Review) — по запросу Product Owner.
 - **Claude Code** — самостоятельно ведёт инженерную разработку вместе с Product Owner: спецификации, план, реализацию, тесты, review, pull request и проверку на Staging.
 - **GitHub Spec Kit** v1.5.1 — инструментарий SDD для Claude Code: skills `.claude/skills/speckit-*`, шаблоны и Constitution в `.specify/`.
 - **Taste Skill** ([Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)) — дополнительный навык Claude Code для проектирования и визуального аудита интерфейса. Применяется только по отдельному разрешению Product Owner для конкретной задачи и только через проектный предохранитель (Issue #70). Навык не хранится в репозитории и не входит в сборку сайта; его рекомендации не заменяют утверждённые требования и дизайн-систему. Порядок работы — [`docs/taste-skill.md`](docs/taste-skill.md), происхождение и лицензии — [`.claude/skills/design-taste-frontend.UPSTREAM.md`](.claude/skills/design-taste-frontend.UPSTREAM.md).
