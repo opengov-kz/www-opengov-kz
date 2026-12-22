@@ -2,12 +2,13 @@
 // join in the home `participate` section, natural aspect ratio without crop, 800px single column, 560px mobile
 // composition, decorative alt, no horizontal overflow, H1 + primary CTA in the 390×844 first screen.
 import { expect, test } from '@playwright/test';
-import { LOCALES, localizedUrl, mainPageText, note, overflow, setLocale } from './helpers.js';
+import { LOCALES, note, overflow, setLocale } from './helpers.js';
 
 const WIDTHS = [1440, 1024, 801, 800, 799, 768, 561, 560, 559, 390, 375, 320];
 // #56/#58: /community has its own first screen (full-screen adaptive background, community.spec.js), not this hero.
-// #86: the same for /about (about.spec.js).
-const TARGETS = { '/': 'hero-home-desktop' };
+// #86: the same for /about (about.spec.js). #88: the same for the home page (home.spec.js); its old Hero and the
+// `participate` section with the join illustration are removed, so HC-IMP-05/06 moved to home.spec.js.
+const TARGETS = {};
 const desktopOnly = (testInfo) => test.skip(testInfo.project.name !== 'desktop-1440', 'viewport matrix runs once, in desktop project');
 
 async function measure(img) {
@@ -74,57 +75,6 @@ test.describe('@human-civic #38', () => {
     });
   }
 
-  test('HC-IMP-06 home participate: Approved copy, join illustration, no clipping on all widths × RU/KK/EN', async ({ page }, testInfo) => {
-    desktopOnly(testInfo);
-    test.setTimeout(300_000);
-    for (const width of WIDTHS) {
-      for (const locale of LOCALES) {
-        await page.setViewportSize({ width, height: 900 });
-        await page.goto('/', { waitUntil: 'load' });
-        await setLocale(page, locale);
-        const copy = mainPageText(locale.key).participate;
-        const section = page.locator('main section').filter({ has: page.getByRole('heading', { level: 2, name: copy.title, exact: true }) });
-        await expect(section).toHaveCount(1);
-        await expect.soft(section.locator('p').nth(0)).toHaveText(copy.p1);
-        await expect.soft(section.locator('p').nth(1)).toHaveText(copy.p2);
-        await expect.soft(section.locator(`a[href="${localizedUrl('/community', locale)}"]`)).toHaveText(copy.cta); // #44: link keeps the language
-        const img = section.locator('img');
-        await expect(img).toHaveCount(1);
-        const label = `participate ${locale.key} ${width}`;
-        const m = await measure(img);
-        expect.soft(m.src, `${label}: join composition`).toContain('/illustrations/join-desktop-');
-        const cols = await img.evaluate((el) => getComputedStyle(el.closest('picture').parentElement).gridTemplateColumns.split(' ').map(parseFloat));
-        if (width > 800) expect.soft(cols[0], `${label}: join keeps 1fr / 1fr`).toBeCloseTo(cols[1], 0);
-        else expect.soft(cols.length, `${label}: join one column at <=800px`).toBe(1);
-        expectUncropped(m, width, label);
-        expect.soft(m.alt, `${label}: decorative alt`).toBe('');
-        note('join', JSON.stringify({ locale: locale.key, width, file: m.src.split('/').pop(), img: `${Math.round(m.w)}x${Math.round(m.h)}` }));
-      }
-    }
-  });
-
-  test('HC-IMP-05 390×844: H1 and primary CTA in the first screen; 320×568 fold recorded', async ({ page }, testInfo) => {
-    desktopOnly(testInfo);
-    for (const locale of LOCALES) {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto('/', { waitUntil: 'load' });
-      await setLocale(page, locale);
-      const cta = page.locator('main > div').first().locator(`a[href="${localizedUrl('/open-government', locale)}"]`);
-      for (const [name, el] of [['h1', page.locator('main h1')], ['primary CTA', cta]]) {
-        const b = await el.boundingBox();
-        expect.soft(b.y + b.height, `390×844 ${locale.key}: ${name} fully in the first screen`).toBeLessThanOrEqual(844);
-      }
-      for (const route of Object.keys(TARGETS)) {
-        await page.setViewportSize({ width: 320, height: 568 });
-        await page.goto(route, { waitUntil: 'load' });
-        await setLocale(page, locale);
-        const h1 = await page.locator('main h1').boundingBox();
-        const img = await page.locator('main > div').first().locator('img').boundingBox();
-        note('fold-320x568', JSON.stringify({ route, locale: locale.key, h1Bottom: Math.round(h1.y + h1.height), imgTop: Math.round(img.y) }));
-      }
-    }
-  });
-
   // #50 (Q-OGK-VISUAL-25 Q-2=A): the five other Hero routes got Human Civic v1.1 illustrations, checked in
   // human-civic-v11.spec.js; /projects keeps the decorative plaque (VISUAL-03/11), now with the approved icon.
   test('HC-IMP-01/04 /projects keeps the decorative plaque', async ({ page }) => {
@@ -145,8 +95,7 @@ test.describe('@human-civic #38', () => {
       const h1 = document.querySelector('main h1');
       return [...document.querySelectorAll('main img')].map((img) => Boolean(h1.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING));
     });
-    expect(order).toEqual([true, true]);
+    expect(order).toEqual([true]); // #88: one decorative Hero frame, eager
     await expect(page.locator('main img').first()).toHaveAttribute('fetchpriority', 'high');
-    await expect(page.locator('main img').nth(1)).toHaveAttribute('loading', 'lazy');
   });
 });
