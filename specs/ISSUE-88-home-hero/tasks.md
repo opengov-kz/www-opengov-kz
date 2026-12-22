@@ -42,7 +42,7 @@
 
 - [X] T011 Обновить ожидания главной в регрессии: tests/e2e/approved-copy.js (SEO), tests/e2e/human-civic.spec.js, tests/e2e/redesign.spec.js и другие спецификации, проверяющие удалённые блоки; эталоны tests/e2e/d3-spike.spec.js-snapshots/*-home-*
 - [X] T012 `npm run lint`, `npm run check:speckit`, `npm run build`, `npm run test:e2e` — всё зелёное
-- [ ] T013 Evidence: снимки RU/KK/EN и адаптивные, отчёт Playwright, манифест изображений — в Drive Evidence/Issue-88 с read-back
+- [X] T013 Evidence: снимки RU/KK/EN и адаптивные, отчёт Playwright, манифест изображений — в Drive Evidence/Issue-88 с read-back
 
 ## Dependencies
 
